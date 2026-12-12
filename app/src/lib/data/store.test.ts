@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { get } from 'svelte/store'
-import { createAppStore, load, deriveAll, appendRecord, updateRecord, deleteRecord } from './store'
+import { createAppStore, load, pickSource, deriveAll, appendRecord, updateRecord, deleteRecord } from './store'
 import { NeedsAuthError, ConflictError } from './drive'
 import { fixture } from '../../fixtures/dataset'
 import type { DataSource } from './source'
@@ -372,6 +372,33 @@ describe('allowKaynak and personal writes (Task 5)', () => {
     await load(store, source)
     await appendRecord(store, source, 'personal_tx', row)
     expect(saved.personal_tx).toHaveLength(1)
+  })
+})
+
+describe('pickSource', () => {
+  it('defaults to drive in production builds when clientId is configured', () => {
+    const src = pickSource({ search: '', stored: null, isDev: false, clientId: 'cid' })
+    expect(src.id).toBe('drive')
+  })
+
+  it('respects explicit ?source=local in production builds', () => {
+    const src = pickSource({ search: '?source=local', stored: null, isDev: false, clientId: 'cid' })
+    expect(src.id).toBe('local')
+  })
+
+  it('falls back to local in production builds when clientId is missing', () => {
+    const src = pickSource({ search: '', stored: null, isDev: false, clientId: '' })
+    expect(src.id).toBe('local')
+  })
+
+  it('defaults to local in dev builds when no preference is set', () => {
+    const src = pickSource({ search: '', stored: null, isDev: true, clientId: 'cid' })
+    expect(src.id).toBe('local')
+  })
+
+  it('uses drive in dev builds when stored preference is drive', () => {
+    const src = pickSource({ search: '', stored: 'drive', isDev: true, clientId: 'cid' })
+    expect(src.id).toBe('drive')
   })
 })
 

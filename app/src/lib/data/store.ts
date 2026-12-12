@@ -96,18 +96,37 @@ export async function load(store: Writable<AppState>, source: DataSource): Promi
   }
 }
 
-export function pickSource(): DataSource {
+export function pickSource(opts?: {
+  search?: string
+  stored?: string | null
+  isDev?: boolean
+  clientId?: string
+  apiKey?: string
+  appId?: string
+}): DataSource {
   try {
-    const p = new URLSearchParams(location.search).get('source')
-    const pref = p ?? localStorage.getItem('bbb-source')
+    const search = opts?.search ?? location.search
+    const p = new URLSearchParams(search).get('source')
+    let stored: string | null = null
+    if (opts && 'stored' in opts) {
+      stored = opts.stored ?? null
+    } else {
+      try {
+        stored = localStorage.getItem('bbb-source')
+      } catch {
+        stored = null
+      }
+    }
+    const isDev = opts?.isDev ?? import.meta.env.DEV
+    const clientId = opts && 'clientId' in opts ? opts.clientId : import.meta.env.VITE_GOOGLE_CLIENT_ID
+    const apiKey = opts && 'apiKey' in opts ? opts.apiKey : import.meta.env.VITE_GOOGLE_API_KEY
+    const appId = opts && 'appId' in opts ? opts.appId : import.meta.env.VITE_GOOGLE_APP_ID
+
+    // Production builds (e.g. GitHub Pages) never bundle data/*.json, so default
+    // to Google Drive when configured unless the user explicitly requested `local`.
+    const pref = p ?? stored ?? (!isDev && clientId ? 'drive' : 'local')
     if (pref === 'drive') {
-      const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID
-      if (clientId)
-        return new DriveSource(
-          clientId,
-          import.meta.env.VITE_GOOGLE_API_KEY,
-          import.meta.env.VITE_GOOGLE_APP_ID,
-        )
+      if (clientId) return new DriveSource(clientId, apiKey, appId)
       console.warn('VITE_GOOGLE_CLIENT_ID tanımlı değil — local kaynağa düşülüyor')
     }
   } catch {}
