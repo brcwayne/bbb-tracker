@@ -494,7 +494,7 @@
       onPointClick={(idx) => (selectedSnapIdx = selectedSnapIdx === idx ? null : idx)}
     />
     <p class="chart-reconcile-note">
-      Excel aylık raporu kurucu sermayenin $113.209'unu içermiyor (bkz. mutabakat raporu).
+      Excel aylık raporu kurucu sermayenin bir kısmını içermiyor.
     </p>
 
     {#if selectedSnapIdx != null}
