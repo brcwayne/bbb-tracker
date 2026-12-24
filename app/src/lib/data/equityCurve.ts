@@ -10,7 +10,7 @@ export interface AylikSermaye {
   sermaye: number // mevduat − cekim + gerceklesenKz + temettu
   /** Excel Monthly Report'un aynı ay için dediği — karşılaştırma çizgisi. */
   excelSermaye: number | null
-  /** sermaye − excelSermaye; beklenen ≈ 113.209,43 (+ o aya kadarki K/Z ayrışması). */
+  /** sermaye − excelSermaye; beklenen ≈ eksik kurucu mevduat (+ o aya kadarki K/Z ayrışması). */
   excelFarki: number | null
 }
 
