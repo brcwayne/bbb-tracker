@@ -228,7 +228,7 @@ describe('Panorama', () => {
 
     expect(getByText('Realize Sermaye')).toBeInTheDocument()
     expect(container.textContent).toContain('yatırılan para + gerçekleşen kâr + temettü; açık pozisyonların güncel değeri bu eğride yok')
-    expect(container.textContent).toContain('Excel aylık raporu kurucu sermayenin $113.209\'unu içermiyor (bkz. mutabakat raporu).')
+    expect(container.textContent).toContain('Excel aylık raporu kurucu sermayenin bir kısmını içermiyor.')
     expect(container.querySelector('[data-testid="line"]')).toBeTruthy()
   })
 
