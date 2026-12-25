@@ -101,40 +101,40 @@
   .grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-    gap: 0.75rem;
+    gap: var(--space-04);
   }
   label {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
-    font-size: 0.85rem;
+    gap: var(--space-02);
+    font-size: var(--font-14);
     color: var(--ink-soft);
   }
   input {
     border: 1px solid var(--hairline);
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     background: var(--surface);
     color: var(--ink);
     font: inherit;
-    padding: 0.4rem 0.5rem;
+    padding: var(--space-03) var(--space-03);
   }
   .error {
     color: var(--loss);
-    font-size: 0.85rem;
+    font-size: var(--font-14);
   }
   button {
     appearance: none;
     border: 1px solid var(--hairline);
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     background: var(--surface);
     color: var(--ink);
     font: inherit;
-    padding: 0.5rem 1rem;
-    margin-top: 0.75rem;
-    margin-right: 0.5rem;
+    padding: var(--space-03) var(--space-05);
+    margin-top: var(--space-04);
+    margin-right: var(--space-03);
     cursor: pointer;
   }
   .summary {
-    margin-bottom: 0.75rem;
+    margin-bottom: var(--space-04);
   }
 </style>

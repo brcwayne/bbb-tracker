@@ -225,7 +225,7 @@
     display: flex;
     flex-direction: column;
     overflow-y: auto;
-    padding: 1.5rem 1.75rem 4rem;
+    padding: var(--space-06) var(--space-06) var(--space-10);
     animation: slideIn 0.24s cubic-bezier(0.16, 1, 0.3, 1);
   }
   @keyframes slideIn {
@@ -241,26 +241,26 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding-bottom: 1rem;
+    padding-bottom: var(--space-05);
     border-bottom: 1px solid var(--hairline);
-    margin-bottom: 1.25rem;
+    margin-bottom: var(--space-05);
   }
   .drawer-title-group {
     display: flex;
     align-items: center;
-    gap: 0.6rem;
+    gap: var(--space-03);
   }
   .drawer-title {
     margin: 0;
-    font-size: 1.2rem;
+    font-size: var(--font-20);
     font-weight: 700;
     color: var(--ink);
     letter-spacing: -0.01em;
   }
   .v2-tag {
-    font-size: 0.72rem;
-    padding: 0.15rem 0.5rem;
-    border-radius: 9999px;
+    font-size: var(--font-12);
+    padding: var(--space-01) var(--space-03);
+    border-radius: var(--radius-full);
     background: rgba(232, 192, 122, 0.15);
     color: var(--gold);
     border: 1px solid rgba(232, 192, 122, 0.35);
@@ -270,7 +270,7 @@
   .close-btn {
     appearance: none;
     border: 1px solid var(--hairline);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     background: var(--surface-2);
     color: var(--ink-soft);
     width: 2.2rem;
@@ -278,7 +278,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1rem;
+    font-size: var(--font-16);
     cursor: pointer;
     transition: all 0.15s ease;
   }
@@ -291,27 +291,27 @@
   .local-info-banner {
     background: rgba(251, 191, 36, 0.1);
     border: 1px solid rgba(251, 191, 36, 0.35);
-    border-radius: 10px;
-    padding: 0.85rem 1rem;
-    margin-bottom: 1.25rem;
-    font-size: 0.88rem;
+    border-radius: var(--radius-md);
+    padding: var(--space-04) var(--space-05);
+    margin-bottom: var(--space-05);
+    font-size: var(--font-14);
     color: var(--warn);
     line-height: 1.5;
   }
   .banner-head {
     display: flex;
     align-items: center;
-    gap: 0.4rem;
-    margin-bottom: 0.3rem;
+    gap: var(--space-03);
+    margin-bottom: var(--space-02);
   }
   .banner-icon {
-    font-size: 1rem;
+    font-size: var(--font-16);
   }
   .local-info-banner p {
-    margin: 0 0 0.25rem;
+    margin: 0 0 var(--space-02);
   }
   .banner-link {
-    margin-top: 0.4rem;
+    margin-top: var(--space-03);
   }
   .banner-link a {
     color: var(--gold);
@@ -322,19 +322,19 @@
   .drawer-tabs {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.45rem;
-    margin-bottom: 1.25rem;
+    gap: var(--space-03);
+    margin-bottom: var(--space-05);
   }
   .drawer-tabs button {
     appearance: none;
     border: 1px solid var(--hairline);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     background: var(--surface-2);
     color: var(--ink-soft);
     font: inherit;
-    font-size: 0.85rem;
+    font-size: var(--font-14);
     font-weight: 500;
-    padding: 0.45rem 0.8rem;
+    padding: var(--space-03) var(--space-04);
     cursor: pointer;
     transition: all 0.15s ease;
   }
@@ -354,11 +354,11 @@
     background: rgba(52, 211, 153, 0.16);
     border: 1px solid var(--gain);
     color: var(--gain);
-    padding: 0.75rem 1rem;
-    border-radius: 10px;
-    font-size: 0.92rem;
+    padding: var(--space-04) var(--space-05);
+    border-radius: var(--radius-md);
+    font-size: var(--font-14);
     font-weight: 600;
-    margin-bottom: 1.25rem;
+    margin-bottom: var(--space-05);
     animation: fadeIn 0.2s ease;
   }
 
@@ -368,8 +368,8 @@
 
   .drawer-empty {
     color: var(--ink-soft);
-    font-size: 0.95rem;
-    padding: 2rem 0;
+    font-size: var(--font-16);
+    padding: var(--space-07) 0;
     text-align: center;
   }
 </style>

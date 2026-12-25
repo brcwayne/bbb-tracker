@@ -36,12 +36,12 @@
 
 <style>
   .manual-list h3 {
-    font-size: 0.95rem;
-    margin: 0 0 0.5rem;
+    font-size: var(--font-16);
+    margin: 0 0 var(--space-03);
   }
   .empty {
     color: var(--ink-soft);
-    font-size: 0.85rem;
+    font-size: var(--font-14);
   }
   ul {
     list-style: none;
@@ -51,10 +51,10 @@
   li {
     display: flex;
     align-items: center;
-    gap: 0.6rem;
-    padding: 0.4rem 0;
+    gap: var(--space-03);
+    padding: var(--space-03) 0;
     border-bottom: 1px solid var(--hairline);
-    font-size: 0.85rem;
+    font-size: var(--font-14);
   }
   .tarih {
     color: var(--ink-soft);
@@ -65,17 +65,17 @@
   }
   .actions {
     display: flex;
-    gap: 0.4rem;
+    gap: var(--space-03);
   }
   button {
     appearance: none;
     border: 1px solid var(--hairline);
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     background: var(--surface);
     color: var(--ink);
     font: inherit;
-    font-size: 0.8rem;
-    padding: 0.3rem 0.6rem;
+    font-size: var(--font-12);
+    padding: var(--space-02) var(--space-03);
     cursor: pointer;
   }
   button.danger {

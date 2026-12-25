@@ -31,17 +31,17 @@
   .kpi-band {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 2rem;
+    gap: 0 var(--space-07);
     margin: 0;
-    padding: 1rem 0;
+    padding: var(--space-05) 0;
     border-top: 1px solid var(--hairline);
     border-bottom: 1px solid var(--hairline);
   }
   .kpi {
     display: flex;
     flex-direction: column;
-    gap: 0.2rem;
-    padding-right: 2rem;
+    gap: var(--space-02);
+    padding-right: var(--space-07);
     border-right: 1px solid var(--hairline);
   }
   .kpi:last-child {
@@ -49,7 +49,7 @@
     padding-right: 0;
   }
   .kpi dt {
-    font-size: 0.75em;
+    font-size: max(var(--font-12), 0.75em);
     color: var(--ink-soft);
     letter-spacing: 0.04em;
     text-transform: uppercase;

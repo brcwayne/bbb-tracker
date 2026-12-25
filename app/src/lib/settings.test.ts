@@ -94,12 +94,18 @@ describe('uiMode and fontScale (V2 Komuta Merkezi)', () => {
     expect(settings.quickDrawerOpen).toBe(false)
   })
 
-  it('setUiMode and toggleUiMode switch between classic and v2', () => {
+  it('setUiMode and toggleUiMode cycle classic, v2, v3, v4', () => {
     setUiMode('v2')
     expect(settings.uiMode).toBe('v2')
     expect(localStorage.getItem('bbb-ui-mode')).toBe('v2')
     expect(document.documentElement.getAttribute('data-ui')).toBe('v2')
     expect(document.documentElement.style.fontSize).toBe('18px')
+
+    toggleUiMode()
+    expect(settings.uiMode).toBe('v3')
+
+    toggleUiMode()
+    expect(settings.uiMode).toBe('v4')
 
     toggleUiMode()
     expect(settings.uiMode).toBe('classic')

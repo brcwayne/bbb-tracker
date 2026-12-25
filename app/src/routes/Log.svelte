@@ -6,7 +6,9 @@
   import { deleteRecord } from '../lib/data/store'
   import { derivePositions } from '../lib/data/derive'
   import { lot, dateShort, DASH, usd, tryFmt, pct } from '../lib/format'
-  import { money } from '../lib/settings.svelte'
+  import { money, settings, levhaModu } from '../lib/settings.svelte'
+  import { aylaraBol } from '../lib/v3/ozet'
+  import { monthLabel } from '../lib/format'
   import SectionHeader from '../lib/ui/SectionHeader.svelte'
   import EmptyState from '../lib/ui/EmptyState.svelte'
   import IslemFormu from './forms/IslemFormu.svelte'
@@ -28,6 +30,8 @@
   let fKurum = $state('')
   let fPortfoy = $state('')
   let fOnlySales = $state(false)
+  let fAra = $state('')
+  const isV3 = $derived(levhaModu())
 
   const instName = (kod: string) => dataset?.instruments.find((i) => i.kod === kod)?.ad ?? kod
   const distinct = (xs: string[]) => [...new Set(xs.filter(Boolean))].sort()
@@ -54,8 +58,21 @@
           (!fOnlySales || t.yon === 'SAT') &&
           (!fVarlik || t.enstruman === fVarlik) &&
           (!fKurum || t.hesap === fKurum) &&
-          (!fPortfoy || t.portfoy === fPortfoy),
+          (!fPortfoy || t.portfoy === fPortfoy) &&
+          (!isV3 || !fAra.trim() ||
+            `${t.enstruman} ${instName(t.enstruman)}`
+              .toLocaleLowerCase('tr')
+              .includes(fAra.trim().toLocaleLowerCase('tr'))),
       ),
+  )
+
+  const ayOzeti = $derived(
+    new Map(
+      aylaraBol(rows).map((g) => [
+        g.ay,
+        { adet: g.rows.length, kz: g.rows.reduce((s, t) => s + (salesByTxId.get(t.id)?.kzUsd ?? 0), 0) },
+      ]),
+    ),
   )
 
   const fiyatStr = (t: Transaction) =>
@@ -127,6 +144,9 @@
     <SectionHeader title="Log" note={`${rows.length} işlem · yeni → eski`} />
     {#if message}<p class="ok">{message}</p>{/if}
 
+    {#if isV3}
+      <input type="search" class="v3-ara" placeholder="Hisse veya fon ara" aria-label="Hisse veya fon ara" bind:value={fAra} />
+    {/if}
     <div class="filters">
       <div class="flt">
         <label for="flt-varlik">Varlık</label>
@@ -175,8 +195,21 @@
           </tr>
         </thead>
         <tbody>
-          {#each rows as t (t.id)}
+          {#each rows as t, i (t.id)}
             {@const sale = salesByTxId.get(t.id)}
+            {@const ay = t.tarih.slice(0, 7)}
+            {#if isV3 && rows[i - 1]?.tarih.slice(0, 7) !== ay}
+              {@const o = ayOzeti.get(ay)}
+              <tr class="ay-satiri">
+                <td colspan="11">
+                  <strong>{monthLabel(t.tarih)}</strong>
+                  <span>{o?.adet} işlem</span>
+                  {#if o && Math.abs(o.kz) >= 0.005}
+                    <span class="num" class:gain={o.kz > 0} class:loss={o.kz < 0}>{money(o.kz, { sign: true })}</span>
+                  {/if}
+                </td>
+              </tr>
+            {/if}
             <tr class:editing={editing?.id === t.id} class:deleting={deleteTarget?.id === t.id}>
               <td class="nowrap">{dateShort(t.tarih)}</td>
               <td class:pos={t.yon === 'AL'} class:neg={t.yon === 'SAT'}>{t.yon}</td>
@@ -289,7 +322,7 @@
 
 <style>
   .log {
-    padding: 1rem 1rem 3rem;
+    padding: var(--space-05) var(--space-05) var(--space-09);
     max-width: min(1440px, 98vw);
     width: 100%;
     margin: 0 auto;
@@ -298,38 +331,38 @@
   }
   .ok {
     color: var(--gain);
-    font-size: 0.85rem;
-    margin: 0.25rem 0 0.75rem;
+    font-size: var(--font-14);
+    margin: var(--space-02) 0 var(--space-04);
   }
   .warn {
     color: var(--loss);
-    font-size: 0.82rem;
-    margin: 0.25rem 0 0.5rem;
+    font-size: var(--font-14);
+    margin: var(--space-02) 0 var(--space-03);
     line-height: 1.4;
   }
   .filters {
     display: flex;
     flex-wrap: wrap;
-    gap: 1rem;
-    margin: 0.5rem 0 1rem;
+    gap: var(--space-05);
+    margin: var(--space-03) 0 var(--space-05);
   }
   .flt {
     display: flex;
     flex-direction: column;
-    gap: 0.2rem;
-    font-size: 0.8125rem;
+    gap: var(--space-02);
+    font-size: var(--font-12);
   }
   .flt-toggle {
     justify-content: flex-end;
-    padding-bottom: 0.35rem;
+    padding-bottom: var(--space-02);
   }
   .toggle-label {
     display: flex;
     align-items: center;
-    gap: 0.4rem;
+    gap: var(--space-03);
     cursor: pointer;
     user-select: none;
-    font-size: 0.8125rem;
+    font-size: var(--font-12);
     color: var(--ink);
   }
   .flt label {
@@ -337,24 +370,24 @@
     letter-spacing: 0.02em;
   }
   .flt select {
-    padding: 0.3rem 0.5rem;
+    padding: var(--space-02) var(--space-03);
     border: 1px solid var(--hairline);
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     background: var(--surface);
     color: var(--ink);
     font: inherit;
   }
   .form-area {
-    margin-bottom: 0.5rem;
+    margin-bottom: var(--space-03);
   }
   .cancel {
     appearance: none;
     border: 1px solid var(--hairline);
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     background: var(--surface-2);
     color: var(--ink);
     font: inherit;
-    padding: 0.4rem 0.9rem;
+    padding: var(--space-03) var(--space-05);
     cursor: pointer;
   }
   .cancel:hover {
@@ -364,10 +397,10 @@
     background: var(--surface);
     border: 1px solid var(--loss);
     border-left: 3px solid var(--loss);
-    border-radius: 6px;
-    padding: 0.75rem 1rem;
-    margin: 0.25rem 0 0.5rem;
-    font-size: 0.85rem;
+    border-radius: var(--radius-sm);
+    padding: var(--space-04) var(--space-05);
+    margin: var(--space-02) 0 var(--space-03);
+    font-size: var(--font-14);
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
   }
   .confirm-delete .error {
@@ -376,13 +409,13 @@
   .confirm-delete button {
     appearance: none;
     border: 1px solid var(--hairline);
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     background: var(--surface-2);
     color: var(--ink);
     font: inherit;
-    padding: 0.4rem 0.8rem;
-    margin-right: 0.5rem;
-    margin-top: 0.4rem;
+    padding: var(--space-03) var(--space-04);
+    margin-right: var(--space-03);
+    margin-top: var(--space-03);
     cursor: pointer;
   }
   .confirm-delete button.danger {
@@ -398,7 +431,7 @@
     border-bottom: none;
   }
   tbody tr.inline-row > td {
-    padding: 0.25rem 0.75rem 1rem;
+    padding: var(--space-02) var(--space-04) var(--space-05);
     white-space: normal;
     background: var(--surface-2);
     border-bottom: 1px solid var(--hairline);
@@ -407,21 +440,21 @@
     background: var(--surface);
     border: 1px solid var(--hairline);
     border-left: 3px solid var(--gold);
-    border-radius: 6px;
-    padding: 1rem 1.25rem;
-    margin: 0.25rem 0 0.5rem;
+    border-radius: var(--radius-sm);
+    padding: var(--space-05) var(--space-05);
+    margin: var(--space-02) 0 var(--space-03);
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
   }
   .inline-box-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 0.75rem;
-    padding-bottom: 0.4rem;
+    margin-bottom: var(--space-04);
+    padding-bottom: var(--space-03);
     border-bottom: 1px solid var(--hairline);
   }
   .inline-box-title {
-    font-size: 0.88rem;
+    font-size: var(--font-14);
     color: var(--ink-soft);
   }
   .inline-box-title strong {
@@ -432,10 +465,10 @@
     background: none;
     border: none;
     color: var(--ink-soft);
-    font-size: 1.1rem;
+    font-size: var(--font-18);
     cursor: pointer;
-    padding: 0.1rem 0.4rem;
-    border-radius: 4px;
+    padding: var(--space-01) var(--space-03);
+    border-radius: var(--radius-sm);
     line-height: 1;
   }
   .inline-close:hover {
@@ -443,9 +476,9 @@
     background: var(--surface-2);
   }
   .inline-box-actions {
-    margin-top: 0.5rem;
+    margin-top: var(--space-03);
     display: flex;
-    gap: 0.5rem;
+    gap: var(--space-03);
   }
   .tbl-wrap {
     width: 100%;
@@ -453,7 +486,7 @@
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     border: 1px solid var(--hairline);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     background: var(--surface);
     box-sizing: border-box;
   }
@@ -461,11 +494,11 @@
     width: 100%;
     border-collapse: collapse;
     color: var(--ink);
-    font-size: 0.85rem;
+    font-size: var(--font-14);
   }
   th,
   td {
-    padding: 0.4rem 0.55rem;
+    padding: var(--space-03) var(--space-03);
     border-bottom: 1px solid var(--hairline);
     text-align: left;
     white-space: nowrap;
@@ -478,7 +511,7 @@
     z-index: 2;
     color: var(--ink-soft);
     font-weight: 600;
-    font-size: 0.8rem;
+    font-size: var(--font-12);
     letter-spacing: 0.02em;
     border-bottom: 2px solid var(--hairline);
   }
@@ -516,13 +549,13 @@
   }
   td .sub {
     color: var(--ink-soft);
-    font-size: 0.75rem;
-    margin-left: 0.35rem;
+    font-size: var(--font-12);
+    margin-left: var(--space-02);
   }
   td .kur {
     display: block;
     color: var(--ink-soft);
-    font-size: 0.75rem;
+    font-size: var(--font-12);
     font-weight: 400;
     line-height: 1.1;
   }
@@ -530,8 +563,8 @@
     white-space: nowrap;
   }
   .kz-pct {
-    font-size: 0.78rem;
-    margin-left: 0.25rem;
+    font-size: var(--font-12);
+    margin-left: var(--space-02);
     opacity: 0.85;
   }
   tbody tr.editing {
@@ -544,14 +577,14 @@
   .icon {
     appearance: none;
     border: 1px solid var(--hairline);
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     background: var(--surface);
     color: var(--ink);
     font: inherit;
-    font-size: 0.85rem;
+    font-size: var(--font-14);
     line-height: 1;
-    padding: 0.2rem 0.4rem;
-    margin-left: 0.25rem;
+    padding: var(--space-02) var(--space-03);
+    margin-left: var(--space-02);
     cursor: pointer;
   }
   .icon.danger {
@@ -559,29 +592,29 @@
   }
   .lock {
     color: var(--ink-soft);
-    font-size: 0.8rem;
+    font-size: var(--font-12);
   }
   .sub-portfoy {
     display: none;
-    font-size: 0.72rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
     background: var(--surface-2);
-    padding: 0.05rem 0.3rem;
-    border-radius: 3px;
-    margin-left: 0.3rem;
+    padding: 1px var(--space-02);
+    border-radius: var(--radius-sm);
+    margin-left: var(--space-02);
     border: 1px solid var(--hairline);
   }
 
-  @media (max-width: 1024px) {
+  @media (max-width: 1055px) {
     .log {
-      padding: 0.75rem 0.75rem 2.5rem;
+      padding: var(--space-04) var(--space-04) var(--space-08);
     }
     table {
-      font-size: 0.8125rem;
+      font-size: var(--font-12);
     }
     th,
     td {
-      padding: 0.35rem 0.45rem;
+      padding: var(--space-02) var(--space-03);
     }
     .col-portfoy {
       display: none;
@@ -590,24 +623,24 @@
       display: inline-block;
     }
     .filters {
-      gap: 0.6rem;
+      gap: var(--space-03);
     }
   }
 
-  @media (max-width: 768px) {
+  @media (max-width: 671px) {
     .log {
-      padding: 0.5rem 0.5rem 2.5rem;
+      padding: var(--space-03) var(--space-03) var(--space-08);
     }
     table {
-      font-size: 0.775rem;
+      font-size: var(--font-12);
     }
     th,
     td {
-      padding: 0.3rem 0.35rem;
+      padding: var(--space-02) var(--space-02);
     }
     .icon {
-      padding: 0.15rem 0.3rem;
-      font-size: 0.75rem;
+      padding: var(--space-01) var(--space-02);
+      font-size: var(--font-12);
     }
   }
 </style>

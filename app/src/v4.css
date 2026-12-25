@@ -1,0 +1,206 @@
+/* V4 "Cam": V3'ün sayfa yapısı, Apple HIG malzeme düzeni.
+   - Liquid Glass yalnız denetim ve gezinme katmanında (üst çubuk, alt çubuk, düğmeler, çekmece).
+   - İçerik katmanı standart malzeme: daha opak, yazı net okunur.
+   - Arkadaki renk alanları sayfanın Wada dörtlüsünden (--p1…--p4, lib/v3/levha.ts).
+   V3 kurallarını geçmek için seçici iki öznitelik taşır. */
+html[data-look='v3'][data-skin='glass'] {
+  --bg: #ffffff;
+  --surface: rgb(255 255 255 / 0.82); /* standart malzeme */
+  --surface-2: rgb(255 255 255 / 0.6);
+  --surface-hover: rgb(255 255 255 / 0.95);
+  --hairline: rgb(17 19 20 / 0.12);
+  --row-hover: rgb(17 19 20 / 0.05);
+  --glass: rgb(255 255 255 / 0.55);
+  --glass-edge: rgb(255 255 255 / 0.9);
+  --glass-shadow: 0 8px 32px rgb(17 19 20 / 0.18);
+  --glass-blur: blur(24px) saturate(180%);
+  --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif;
+  --font-num: var(--font-display);
+}
+html[data-look='v3'][data-skin='glass'][data-theme='dark'] {
+  --bg: #111314;
+  --surface: rgb(28 30 32 / 0.8);
+  --surface-2: rgb(48 51 55 / 0.65);
+  --surface-hover: rgb(56 60 64 / 0.9);
+  --hairline: rgb(255 255 255 / 0.14);
+  --row-hover: rgb(255 255 255 / 0.07);
+  --glass: rgb(28 30 32 / 0.55);
+  --glass-edge: rgb(255 255 255 / 0.22);
+  --glass-shadow: 0 8px 32px rgb(0 0 0 / 0.5);
+}
+
+html[data-look='v3'][data-skin='glass'] body {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+  background: var(--bg);
+}
+/* Camın arkasından geçecek renk: sabit, içerikle kaymaz. */
+html[data-look='v3'][data-skin='glass'] body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60vmax 45vmax at 0% 0%, color-mix(in srgb, var(--p1) 75%, transparent), transparent 70%),
+    radial-gradient(55vmax 45vmax at 100% 18%, color-mix(in srgb, var(--p2) 70%, transparent), transparent 70%),
+    radial-gradient(60vmax 50vmax at 10% 85%, color-mix(in srgb, var(--p3) 55%, transparent), transparent 70%),
+    radial-gradient(55vmax 50vmax at 100% 100%, color-mix(in srgb, var(--p4) 55%, transparent), transparent 70%),
+    var(--bg);
+}
+
+/* V3 her şeyi kareye çekiyor; V4 yuvarlak ve katmanlı. */
+html[data-look='v3'][data-skin='glass'] :is(button, select, input, textarea, .btn, .badge, .btn-subtle):not(.karo, .spinner, .bead) {
+  border-radius: var(--radius-full) !important;
+}
+/* Büyük, çok satırlı düğmeler hap değil yuvarlak dikdörtgen olur. */
+html[data-look='v3'][data-skin='glass'] :is(textarea, .picker > button.active, .picker > button, .ekstre-secici > .ekstre-tab) {
+  border-radius: var(--radius-lg) !important;
+}
+html[data-look='v3'][data-skin='glass'] :is(.empty-state, .disclaimer-banner, .ekstre-ozet-karti, .balance-card, .odemeler li) {
+  border-radius: var(--radius-lg) !important;
+}
+html[data-look='v3'][data-skin='glass'] :is(.empty-state, .disclaimer-banner, .ekstre-ozet-karti) {
+  background: var(--surface);
+  border: 1px solid var(--glass-edge);
+}
+html[data-look='v3'][data-skin='glass'] .odemeler .gun {
+  border-radius: var(--radius-md) !important;
+}
+
+/* ── Cam katmanı: üst çubuk, alt çubuk, çekmece ─────────────────── */
+html[data-look='v3'][data-skin='glass'] header.running,
+html[data-look='v3'][data-skin='glass'] .tabs.v2-dock {
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shadow) !important;
+}
+html[data-look='v3'][data-skin='glass'] header.running {
+  margin: var(--space-03) var(--space-03) 0;
+  padding: var(--space-03) var(--space-04);
+  border-radius: var(--radius-xl) !important;
+}
+html[data-look='v3'][data-skin='glass'] .tabs.v2-dock {
+  border-radius: var(--radius-full) !important;
+  padding: var(--space-02);
+}
+html[data-look='v3'][data-skin='glass'] .tabs.v2-dock :is(a, .quick-action-btn) {
+  border-radius: var(--radius-full) !important;
+}
+html[data-look='v3'][data-skin='glass'] .tabs.v2-dock a.active {
+  background: var(--surface-hover);
+  color: var(--ink);
+  box-shadow: 0 1px 8px rgb(17 19 20 / 0.18) !important;
+}
+html[data-look='v3'][data-skin='glass'] header.running :is(button, select, a) {
+  background-color: var(--surface-2);
+  border-color: var(--glass-edge);
+}
+html[data-look='v3'][data-skin='glass'] header.running button:is(.active, .on) {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+/* Telefonda üst çubuk birkaç satır tutar; yapışırsa ekranı yer. Yalnız genişte yapışık. */
+@media (min-width: 672px) {
+  html[data-look='v3'][data-skin='glass'] header.running {
+    position: sticky;
+    top: var(--space-03);
+    z-index: 20;
+  }
+}
+
+/* ── İçerik katmanı: standart malzeme kartlar ───────────────────── */
+html[data-look='v3'][data-skin='glass'] .uyari-seridi {
+  margin: var(--space-03) var(--space-03) 0;
+  padding: var(--space-02) var(--space-03);
+  background: var(--surface);
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius-lg) !important;
+}
+html[data-look='v3'][data-skin='glass']
+  :is(.card, .panel, .box, .section-card, .summary-card, .month-card, .instalment-card, .breakdown-card, .chart-card, .plan-card,
+    .dimension-group-card, .group, .v2-ratio-bar-box, .v2-month-navigator, .person-actions-card, .broker-cash-box, .v2-bento-card,
+    .v2-pos-card, .v2-kurum-controls, .v2-net-worth-enhancement, .pair > div, .recent, .table-wrap, .subtable-wrap, .dt-wrap) {
+  background: var(--surface);
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius-xl) !important;
+  box-shadow: var(--glass-shadow) !important;
+}
+html[data-look='v3'][data-skin='glass'] :is(.pair > div, .recent) {
+  padding: var(--space-05);
+}
+html[data-look='v3'][data-skin='glass'] :is(.page-container .band, .v2-savings-card) {
+  background: var(--surface) !important;
+  border: 1px solid var(--glass-edge) !important;
+  border-radius: var(--radius-xl) !important;
+  padding: var(--space-05);
+}
+html[data-look='v3'][data-skin='glass'] .kpi-band {
+  gap: var(--space-03);
+}
+html[data-look='v3'][data-skin='glass'] .kpi-band .kpi {
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius-lg) !important;
+  background: var(--surface);
+  padding: var(--space-04);
+}
+html[data-look='v3'][data-skin='glass'] .kpi-band .kpi.lead {
+  background: var(--p1);
+}
+html[data-look='v3'][data-skin='glass'] :is(.hesap-head, .header-card) {
+  border-radius: var(--radius-xl) !important;
+  border: 1px solid var(--glass-edge);
+}
+/* Renk karoları: ayrık, yuvarlak, üstten ışık alan yüzeyler. */
+html[data-look='v3'][data-skin='glass'] .v3-plaka .karo {
+  border-radius: var(--radius-lg) !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55), inset 0 0 0 1px var(--bg) !important;
+}
+html[data-look='v3'][data-skin='glass'] :is(.v3-kucukler i, .side, .hist-bar) {
+  border-radius: var(--radius-sm) !important;
+}
+
+/* Saydamlığı azalt / artırılmış karşıtlık: cam opak olur. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  html[data-look='v3'][data-skin='glass'] {
+    --surface: #ffffff;
+    --surface-2: #f2f2f2;
+    --glass: #ffffff;
+  }
+  html[data-look='v3'][data-skin='glass'][data-theme='dark'] {
+    --surface: #1c1e20;
+    --surface-2: #27292c;
+    --glass: #1c1e20;
+  }
+}
+
+/* Üst çubuk telefonda tek satır: defter düğmesi, sayfa adı, "Ayarlar". */
+html[data-look='v3'][data-skin='glass'] header.running .ayar-dugmesi {
+  margin-left: auto;
+  min-height: var(--control-sm);
+  padding-inline: var(--space-05);
+  border: 1px solid var(--glass-edge);
+}
+@media (min-width: 672px) {
+  html[data-look='v3'][data-skin='glass'] header.running .ayar-dugmesi {
+    display: none;
+  }
+}
+@media (max-width: 671px) {
+  html[data-look='v3'][data-skin='glass'] header.running {
+    flex-wrap: wrap;
+    row-gap: var(--space-03);
+  }
+  html[data-look='v3'][data-skin='glass'] header.running .controls:not(.acik) {
+    display: none;
+  }
+}
+
+/* İkili/üçlü düğme grupları ve defter düğmesi de hap biçiminde (eş merkezli köşe). */
+html[data-look='v3'][data-skin='glass'] header.running :is(.seg, .font-scale-group, .volume-switch) {
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius-full) !important;
+  overflow: hidden;
+}

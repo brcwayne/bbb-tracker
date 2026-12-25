@@ -1,0 +1,58 @@
+/* Tek ölçü kaynağı (DESIGN.md). Ölçek: IBM Carbon. rem tabanlıdır: kullanıcının
+   yazı ölçeği (16/18/20px) her şeyi birlikte büyütür. px karşılıkları 16px kök içindir. */
+:root {
+  --space-01: 0.125rem; /* 2 */
+  --space-02: 0.25rem; /* 4 */
+  --space-03: 0.5rem; /* 8 */
+  --space-04: 0.75rem; /* 12 */
+  --space-05: 1rem; /* 16 */
+  --space-06: 1.5rem; /* 24 */
+  --space-07: 2rem; /* 32 */
+  --space-08: 2.5rem; /* 40 */
+  --space-09: 3rem; /* 48 */
+  --space-10: 4rem; /* 64 */
+  --space-11: 5rem; /* 80 */
+  --space-12: 6rem; /* 96 */
+
+  --font-12: 0.75rem;
+  --font-14: 0.875rem;
+  --font-16: 1rem;
+  --font-18: 1.125rem;
+  --font-20: 1.25rem;
+  --font-24: 1.5rem;
+  --font-28: 1.75rem;
+  --font-32: 2rem;
+  --font-36: 2.25rem;
+  --font-42: 2.625rem;
+  --font-48: 3rem;
+  --font-54: 3.375rem;
+  --font-60: 3.75rem;
+  --font-68: 4.25rem;
+  --font-76: 4.75rem;
+
+  --radius-sm: 4px; /* düğme, girdi, rozet */
+  --radius-md: 8px; /* kart, panel */
+  --radius-lg: 16px; /* çekmece, pencere */
+  --radius-xl: 1.5rem; /* V4 cam kartlar (Apple: iç içe köşeler eş merkezli) */
+  --radius-full: 9999px; /* hap, nokta */
+
+  --nav-clearance: 6.5rem; /* sabit alt gezinme çubuğunun altında kalan pay */
+
+  --control-sm: 2rem; /* 32: sıkışık satır, üst çubuk */
+  --control-md: 2.5rem; /* 40: form alanı, düğme */
+  --control-lg: 3rem; /* 48: ana eylem */
+  --touch-min: 44px; /* dokunma hedefi: ana gezinme ve ana eylem */
+}
+
+/* Dokunmatik ekranda kontroller 32 birimden kısa kalmaz (renk karoları hariç: boyu veriyi gösterir). */
+@media (pointer: coarse) {
+  :where(button, select, input:not([type='checkbox'], [type='radio'], [type='range'], [type='hidden']), [role='button']):where(:not(.karo)) {
+    min-height: var(--control-sm);
+  }
+}
+
+/* Her sayfada duran denetimler fareyle de 32 birimden kısa olmaz. */
+header.running :where(button, select),
+:where(button.toggle-btn, button.btn-pill-copy, button.btn-icon) {
+  min-height: var(--control-sm);
+}

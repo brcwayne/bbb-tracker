@@ -14,7 +14,7 @@
 </script>
 
 <div class="theme-capsule">
-  {#if settings.uiMode === 'v2'}
+  {#if settings.uiMode !== 'classic'}
     <div class="font-scale-group" data-testid="font-scale-group" role="group" aria-label="Okuma boyutu">
       <button
         type="button"
@@ -46,12 +46,12 @@
   <button
     type="button"
     class="v2-toggle"
-    class:v2-active={settings.uiMode === 'v2'}
+    class:v2-active={settings.uiMode !== 'classic'}
     data-testid="v2-toggle"
     onclick={() => toggleUiMode()}
-    title="Yeni interaktif V2 Komuta Merkezi tasarımını aç/kapat"
+    title="Tasarımlar arasında gez: V1, V2, V3, V4"
   >
-    {settings.uiMode === 'v2' ? '✨ V2 Aktif' : '✨ V2 Tasarım'}
+    {settings.uiMode === 'classic' ? '✨ V2 Tasarım' : settings.uiMode === 'v2' ? '✨ V3 Tasarım' : settings.uiMode === 'v3' ? '✨ V4 Tasarım' : 'V1 Tasarım'}
   </button>
 
   <button
@@ -66,16 +66,16 @@
   .theme-capsule {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
+    gap: var(--space-02);
   }
   .theme-toggle {
-    padding: 0.25rem 0.6rem;
+    padding: var(--space-02) var(--space-03);
     border: 1px solid var(--hairline);
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     background: var(--surface);
     color: var(--ink-soft);
     font: inherit;
-    font-size: 0.85em;
+    font-size: max(var(--font-12), 0.85em);
     letter-spacing: 0.02em;
     cursor: pointer;
     transition: all 0.12s ease;
@@ -86,13 +86,13 @@
   }
   .v2-toggle {
     appearance: none;
-    padding: 0.25rem 0.65rem;
+    padding: var(--space-02) var(--space-04);
     border: 1px solid var(--hairline);
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     background: var(--surface);
     color: var(--ink-soft);
     font: inherit;
-    font-size: 0.82em;
+    font-size: var(--font-12);
     font-weight: 500;
     cursor: pointer;
     transition: all 0.15s ease;
@@ -111,7 +111,7 @@
   .font-scale-group {
     display: inline-flex;
     border: 1px solid var(--hairline);
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     overflow: hidden;
     background: var(--surface);
   }
@@ -121,9 +121,9 @@
     background: transparent;
     color: var(--ink-soft);
     font: inherit;
-    font-size: 0.75rem;
+    font-size: var(--font-12);
     font-weight: 600;
-    padding: 0.2rem 0.45rem;
+    padding: var(--space-02) var(--space-03);
     cursor: pointer;
     transition: all 0.12s ease;
   }

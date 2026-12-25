@@ -10,6 +10,9 @@
   import { fmtCurrency, todayLocalIso } from '../../lib/format'
   import EmptyState from '../../lib/ui/EmptyState.svelte'
   import BorcFormu from './BorcFormu.svelte'
+  import Kapak from '../../lib/v3/Kapak.svelte'
+  import Plaka from '../../lib/v3/Plaka.svelte'
+  import { settings, levhaModu } from '../../lib/settings.svelte'
 
   let {
     dataset,
@@ -82,6 +85,34 @@
   const fmtAmount = (n: number, curr?: string) => fmtCurrency(n, curr, { whole: true })
 
   let editingDebt = $state<Debt | null>(null)
+
+  /** "₺5.000 · $2,060" — her para birimi ayrı, kurla karıştırılmaz. */
+  const toplamlar = (alan: 'alacak' | 'borc') => {
+    const t = new Map<string, number>()
+    for (const b of balances) t.set(b.para, (t.get(b.para) ?? 0) + b[alan])
+    const dolu = [...t.entries()].filter(([, v]) => v > 0.005)
+    return dolu.length ? dolu.map(([p, v]) => fmtAmount(v, p)).join(' · ') : fmtAmount(0, 'TRY')
+  }
+  /** Para birimleri karıştırılmaz: her biri için ayrı harita. */
+  const haritalar = $derived(
+    [...new Set(balances.map((b) => b.para))].flatMap((para) =>
+      (
+        [
+          ['alacak', 'Kimden alacaklısın', 260],
+          ['borc', 'Kime borçlusun', 180],
+        ] as const
+      )
+        .map(([alan, baslik, yukseklik]) => ({
+          key: `${alan}:${para}`,
+          baslik: `${baslik} (${para})`,
+          yukseklik,
+          dilimler: balances
+            .filter((b) => b.para === para && b[alan] > 0.005)
+            .map((b) => ({ key: b.kisi, ad: personName(b.kisi), deger: b[alan], yazi: fmtAmount(b[alan], para) })),
+        }))
+        .filter((h) => h.dilimler.length),
+    ),
+  )
   let editAmount = $state('')
   let editAciklama = $state('')
   let editSahip = $state('')
@@ -352,6 +383,19 @@
 
     {#if closeError}
       <div class="error-banner">{closeError}</div>
+    {/if}
+
+    {#if levhaModu()}
+      <Kapak baslik="Sana borçlu olunan" buyuk={toplamlar('alacak')} alt={`Senin borcun ${toplamlar('borc')}`} />
+      {#each haritalar as h (h.key)}
+        <h3 class="v3-alt-baslik">{h.baslik}</h3>
+        <Plaka
+          etiket={h.baslik}
+          yukseklik={h.yukseklik}
+          dilimler={h.dilimler}
+          sec={(kisi) => (location.hash = `#/h/kisiler/${encodeURIComponent(kisi)}`)}
+        />
+      {/each}
     {/if}
 
     <!-- Borç ve Alacak Bakiyeleri -->
@@ -678,62 +722,62 @@
 
 <style>
   .empty-container {
-    padding: 3rem 1rem;
+    padding: var(--space-09) var(--space-05);
   }
   .page-container {
-    padding: 1rem 1.25rem;
+    padding: var(--space-05) var(--space-05);
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
+    gap: var(--space-05);
     max-width: 1000px;
     margin: 0 auto;
   }
   .offline-note {
     background: var(--surface-2);
     border: 1px solid var(--hairline);
-    border-radius: 6px;
-    padding: 0.6rem 0.85rem;
-    font-size: 0.82rem;
+    border-radius: var(--radius-sm);
+    padding: var(--space-03) var(--space-04);
+    font-size: var(--font-14);
     color: var(--ink-soft);
   }
   .error-banner {
     background: rgba(239, 68, 68, 0.1);
     border: 1px solid var(--loss);
     color: var(--loss);
-    padding: 0.6rem 0.85rem;
-    border-radius: 6px;
-    font-size: 0.82rem;
+    padding: var(--space-03) var(--space-04);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-14);
   }
   .section-card {
     background: var(--surface);
     border: 1px solid var(--hairline);
-    border-radius: 8px;
-    padding: 1.1rem 1.25rem;
+    border-radius: var(--radius-md);
+    padding: var(--space-05) var(--space-05);
   }
   .section-title {
-    font-size: 0.95rem;
+    font-size: var(--font-16);
     font-weight: 600;
-    margin: 0 0 1rem 0;
+    margin: 0 0 var(--space-05) 0;
     color: var(--ink-soft);
   }
   .empty-hint {
-    font-size: 0.85rem;
+    font-size: var(--font-14);
     color: var(--ink-soft);
     margin: 0;
   }
   .balances-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 1rem;
+    gap: var(--space-05);
   }
   .balance-card {
     background: var(--surface-2);
     border: 1px solid var(--hairline);
-    border-radius: 6px;
-    padding: 1rem;
+    border-radius: var(--radius-sm);
+    padding: var(--space-05);
     display: flex;
     flex-direction: column;
-    gap: 0.8rem;
+    gap: var(--space-04);
   }
   .card-top {
     display: flex;
@@ -741,33 +785,33 @@
     align-items: center;
   }
   .person-name {
-    font-size: 1.05rem;
+    font-size: var(--font-16);
     font-weight: 600;
     color: var(--ink);
   }
   .currency-tag {
-    font-size: 0.75rem;
+    font-size: var(--font-12);
     background: var(--surface);
     color: var(--ink-soft);
-    padding: 0.15rem 0.5rem;
-    border-radius: 10px;
+    padding: var(--space-01) var(--space-03);
+    border-radius: var(--radius-md);
     border: 1px solid var(--hairline);
   }
   .currency-tags {
     display: flex;
-    gap: 0.35rem;
+    gap: var(--space-02);
     flex-wrap: wrap;
   }
   .currency-subgroups {
     display: flex;
     flex-direction: column;
-    gap: 0.85rem;
+    gap: var(--space-04);
   }
   .currency-subgroup {
     display: flex;
     flex-direction: column;
-    gap: 0.4rem;
-    padding-top: 0.65rem;
+    gap: var(--space-03);
+    padding-top: var(--space-04);
     border-top: 1px solid var(--hairline);
   }
   .currency-subgroup:first-child {
@@ -779,33 +823,33 @@
     align-items: center;
   }
   .sub-curr-label {
-    font-size: 0.72rem;
+    font-size: var(--font-12);
     font-weight: 600;
     color: var(--ink-soft);
     background: var(--surface);
-    padding: 0.12rem 0.45rem;
-    border-radius: 4px;
+    padding: var(--space-01) var(--space-03);
+    border-radius: var(--radius-sm);
     border: 1px solid var(--hairline);
     letter-spacing: 0.02em;
   }
   .figures-row {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 0.5rem;
+    gap: var(--space-03);
   }
   .figure-item {
     display: flex;
     flex-direction: column;
-    gap: 0.2rem;
+    gap: var(--space-02);
   }
   .fig-label {
-    font-size: 0.72rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
     text-transform: uppercase;
     letter-spacing: 0.03em;
   }
   .fig-val {
-    font-size: 0.95rem;
+    font-size: var(--font-16);
     font-weight: 600;
   }
   .gain {
@@ -820,7 +864,7 @@
   }
   .muted {
     color: var(--ink-soft);
-    font-size: 0.82rem;
+    font-size: var(--font-14);
   }
   .table-wrap {
     overflow-x: auto;
@@ -828,26 +872,26 @@
   .debts-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.85rem;
+    font-size: var(--font-14);
   }
   .debts-table th {
     text-align: left;
-    padding: 0.5rem 0.6rem;
+    padding: var(--space-03) var(--space-03);
     color: var(--ink-soft);
     border-bottom: 1px solid var(--hairline);
     font-weight: 500;
-    font-size: 0.78rem;
+    font-size: var(--font-12);
   }
   .debts-table td {
-    padding: 0.6rem;
+    padding: var(--space-03);
     border-bottom: 1px solid var(--hairline);
     color: var(--ink);
   }
   .badge {
     display: inline-block;
-    padding: 0.15rem 0.45rem;
-    border-radius: 4px;
-    font-size: 0.75rem;
+    padding: var(--space-01) var(--space-03);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-12);
     font-weight: 600;
     background: var(--surface-2);
   }
@@ -862,11 +906,11 @@
     background: var(--surface-2);
     border: 1px solid var(--hairline);
     color: var(--ink);
-    padding: 0.25rem 0.55rem;
-    border-radius: 4px;
-    font-size: 0.78rem;
+    padding: var(--space-02) var(--space-03);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-12);
     cursor: pointer;
-    margin-left: 0.25rem;
+    margin-left: var(--space-02);
     transition: all 0.15s ease;
   }
   .btn-action:hover:not(:disabled) {
@@ -889,38 +933,38 @@
     align-items: center;
     justify-content: center;
     z-index: 1000;
-    padding: 1rem;
+    padding: var(--space-05);
   }
   .modal-card {
     background: var(--surface);
     border: 1px solid var(--hairline);
-    border-radius: 8px;
-    padding: 1.25rem;
+    border-radius: var(--radius-md);
+    padding: var(--space-05);
     max-width: 420px;
     width: 100%;
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: var(--space-05);
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
   }
   .modal-title {
     margin: 0;
-    font-size: 1rem;
+    font-size: var(--font-16);
     font-weight: 600;
     color: var(--ink);
   }
   .form-body {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: var(--space-04);
   }
   .field {
     display: flex;
     flex-direction: column;
-    gap: 0.3rem;
+    gap: var(--space-02);
   }
   .field label {
-    font-size: 0.78rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
   }
   .field input,
@@ -928,9 +972,9 @@
     background: var(--surface-2);
     border: 1px solid var(--hairline);
     color: var(--ink);
-    border-radius: 4px;
-    padding: 0.45rem 0.6rem;
-    font-size: 0.9rem;
+    border-radius: var(--radius-sm);
+    padding: var(--space-03) var(--space-03);
+    font-size: var(--font-14);
   }
   .field input:focus,
   .field select:focus {
@@ -940,24 +984,24 @@
   .modal-actions {
     display: flex;
     justify-content: flex-end;
-    gap: 0.5rem;
+    gap: var(--space-03);
   }
   .btn-vazgec {
     background: var(--surface-2);
     border: 1px solid var(--hairline);
     color: var(--ink);
-    padding: 0.4rem 0.8rem;
-    border-radius: 5px;
-    font-size: 0.82rem;
+    padding: var(--space-03) var(--space-04);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-14);
     cursor: pointer;
   }
   .btn-save {
     background: var(--accent-defter);
     border: 1px solid var(--accent-defter);
     color: #fff;
-    padding: 0.4rem 0.85rem;
-    border-radius: 5px;
-    font-size: 0.82rem;
+    padding: var(--space-03) var(--space-04);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-14);
     font-weight: 600;
     cursor: pointer;
   }
@@ -965,9 +1009,9 @@
     background: var(--loss);
     border: 1px solid var(--loss);
     color: #fff;
-    padding: 0.4rem 0.85rem;
-    border-radius: 5px;
-    font-size: 0.82rem;
+    padding: var(--space-03) var(--space-04);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-14);
     font-weight: 600;
     cursor: pointer;
   }
@@ -979,28 +1023,28 @@
   }
   .confirm-msg {
     margin: 0;
-    font-size: 0.88rem;
+    font-size: var(--font-14);
     line-height: 1.4;
     color: var(--ink);
   }
   .error-msg {
     margin: 0;
-    font-size: 0.8rem;
+    font-size: var(--font-12);
     color: var(--loss);
   }
   .kisi-rozeti {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
+    gap: var(--space-02);
     background: var(--surface);
     border: 1px solid var(--accent-defter);
     color: var(--accent-defter);
-    border-radius: 999px;
-    padding: 0.3rem 0.75rem;
-    font-size: 0.85rem;
+    border-radius: var(--radius-full);
+    padding: var(--space-02) var(--space-04);
+    font-size: var(--font-14);
     font-weight: 600;
     cursor: pointer;
-    margin-bottom: 0.75rem;
+    margin-bottom: var(--space-04);
   }
   .kisi-rozeti:hover {
     opacity: 0.85;
@@ -1011,24 +1055,24 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 1rem;
+    margin-bottom: var(--space-05);
     flex-wrap: wrap;
-    gap: 0.75rem;
+    gap: var(--space-04);
   }
   .left-actions {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: var(--space-04);
     flex-wrap: wrap;
   }
   .btn-add {
     background: var(--accent-defter, #238636);
     border: 1px solid rgba(240, 246, 252, 0.1);
     color: #fff;
-    font-size: 0.85rem;
+    font-size: var(--font-14);
     font-weight: 600;
-    padding: 0.45rem 0.95rem;
-    border-radius: 6px;
+    padding: var(--space-03) var(--space-05);
+    border-radius: var(--radius-sm);
     cursor: pointer;
     transition: all 0.15s ease;
   }
@@ -1040,7 +1084,7 @@
     cursor: not-allowed;
   }
   .drive-notice {
-    font-size: 0.8rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
   }
 
@@ -1049,14 +1093,14 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 0.75rem;
+    margin-bottom: var(--space-04);
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: var(--space-03);
   }
   .filter-tabs {
     display: flex;
     border: 1px solid var(--hairline);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     background: var(--surface-2);
     overflow: hidden;
   }
@@ -1064,8 +1108,8 @@
     border: none;
     background: transparent;
     color: var(--ink-soft);
-    padding: 0.35rem 0.65rem;
-    font-size: 0.78rem;
+    padding: var(--space-02) var(--space-04);
+    font-size: var(--font-12);
     font-weight: 500;
     cursor: pointer;
     transition: all 0.15s ease;
@@ -1091,7 +1135,7 @@
   /* Düzenleme Modalı Tutar & Para Birimi */
   .amount-row {
     display: flex;
-    gap: 0.5rem;
+    gap: var(--space-03);
     align-items: stretch;
   }
   .amount-row input {
@@ -1100,7 +1144,7 @@
   .currency-pills {
     display: flex;
     border: 1px solid var(--hairline);
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     background: var(--surface-2);
     overflow: hidden;
   }
@@ -1108,8 +1152,8 @@
     border: none;
     background: transparent;
     color: var(--ink-soft);
-    padding: 0.3rem 0.55rem;
-    font-size: 0.78rem;
+    padding: var(--space-02) var(--space-03);
+    font-size: var(--font-12);
     cursor: pointer;
     transition: all 0.15s ease;
   }

@@ -348,37 +348,37 @@
 
 <style>
   .scope-warning-card {
-    margin-top: 0.75rem;
-    padding: 0.75rem 1rem;
-    border-radius: 6px;
+    margin-top: var(--space-04);
+    padding: var(--space-04) var(--space-05);
+    border-radius: var(--radius-sm);
     background: rgba(234, 179, 8, 0.08);
     border: 1px solid rgba(234, 179, 8, 0.35);
     display: flex;
     flex-direction: column;
-    gap: 0.6rem;
+    gap: var(--space-03);
   }
   .scope-warning-item {
     display: flex;
     flex-direction: column;
-    gap: 0.4rem;
+    gap: var(--space-03);
   }
   .scope-warning-msg {
     margin: 0;
-    font-size: 0.875rem;
+    font-size: var(--font-14);
     color: var(--ink);
     line-height: 1.4;
   }
   .scope-warning-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem;
-    margin-top: 0.2rem;
+    gap: var(--space-03);
+    margin-top: var(--space-02);
   }
   .scope-warning-actions button {
     margin: 0;
-    padding: 0.35rem 0.65rem;
-    font-size: 0.8125rem;
-    border-radius: 4px;
+    padding: var(--space-02) var(--space-04);
+    font-size: var(--font-12);
+    border-radius: var(--radius-sm);
     cursor: pointer;
   }
   .btn-select-alt {
@@ -400,13 +400,13 @@
   .grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-    gap: 0.75rem;
+    gap: var(--space-04);
   }
   label {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
-    font-size: 0.85rem;
+    gap: var(--space-02);
+    font-size: var(--font-14);
     color: var(--ink-soft);
   }
   label.wide {
@@ -415,29 +415,29 @@
   select,
   input {
     border: 1px solid var(--hairline);
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     background: var(--surface);
     color: var(--ink);
     font: inherit;
-    padding: 0.4rem 0.5rem;
+    padding: var(--space-03) var(--space-03);
   }
   .error {
     color: var(--loss);
-    font-size: 0.85rem;
+    font-size: var(--font-14);
   }
   button {
     appearance: none;
     border: 1px solid var(--hairline);
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     background: var(--surface);
     color: var(--ink);
     font: inherit;
-    padding: 0.5rem 1rem;
-    margin-top: 0.75rem;
-    margin-right: 0.5rem;
+    padding: var(--space-03) var(--space-05);
+    margin-top: var(--space-04);
+    margin-right: var(--space-03);
     cursor: pointer;
   }
   .summary {
-    margin-bottom: 0.75rem;
+    margin-bottom: var(--space-04);
   }
 </style>

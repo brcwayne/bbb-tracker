@@ -462,9 +462,9 @@
 
   {#if personDebts.length > 0}
     <div class="card-debt-alerts">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:var(--space-03);">
         <span class="alerts-title">🤝 Borç ve Alacaklar:</span>
-        <a href="#/h/borclar" class="btn-subtle" style="font-size:0.75rem; text-decoration:none;">Borçlar Sayfası →</a>
+        <a href="#/h/borclar" class="btn-subtle" style="font-size:var(--font-12); text-decoration:none;">Borçlar Sayfası →</a>
       </div>
       <div class="debt-pills">
         {#each personDebts as pd}
@@ -634,10 +634,10 @@
 
 <style>
   .kisi-detay-container {
-    padding: 1rem 1.25rem;
+    padding: var(--space-05) var(--space-05);
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
+    gap: var(--space-05);
     max-width: 900px;
     margin: 0 auto;
   }
@@ -648,7 +648,7 @@
   .back-link {
     color: var(--ink-soft);
     text-decoration: none;
-    font-size: 0.9rem;
+    font-size: var(--font-14);
     font-weight: 500;
     transition: color 0.15s ease;
   }
@@ -658,22 +658,22 @@
   .header-card {
     background: var(--surface);
     border: 1px solid var(--hairline);
-    border-radius: 8px;
-    padding: 1.25rem;
+    border-radius: var(--radius-md);
+    padding: var(--space-05);
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 1rem;
+    gap: var(--space-05);
   }
   .person-title {
     margin: 0;
-    font-size: 1.35rem;
+    font-size: var(--font-20);
     font-weight: 700;
     color: var(--ink);
   }
   .person-code {
-    font-size: 0.78rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
     text-transform: uppercase;
     letter-spacing: 0.04em;
@@ -682,33 +682,33 @@
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    gap: 0.2rem;
+    gap: var(--space-02);
   }
   .bakiye-label {
-    font-size: 0.75rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
     text-transform: uppercase;
     letter-spacing: 0.03em;
   }
   .bakiye-figures {
     display: flex;
-    gap: 0.5rem;
+    gap: var(--space-03);
     align-items: baseline;
   }
   .bakiye-val {
-    font-size: 1.3rem;
+    font-size: var(--font-20);
     font-weight: 700;
   }
   .section-card {
     background: var(--surface);
     border: 1px solid var(--hairline);
-    border-radius: 8px;
-    padding: 1.1rem 1.25rem;
+    border-radius: var(--radius-md);
+    padding: var(--space-05) var(--space-05);
   }
   .section-title {
-    font-size: 0.95rem;
+    font-size: var(--font-16);
     font-weight: 600;
-    margin: 0 0 1rem 0;
+    margin: 0 0 var(--space-05) 0;
     color: var(--ink-soft);
   }
   .tx-list, .simple-list {
@@ -717,22 +717,22 @@
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.4rem;
+    gap: var(--space-03);
   }
   .tx-row, .simple-row {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: var(--space-04);
     background: var(--surface-2);
     border: 1px solid var(--hairline);
-    border-radius: 6px;
-    padding: 0.65rem 0.9rem;
+    border-radius: var(--radius-sm);
+    padding: var(--space-04) var(--space-05);
   }
   .simple-row.pasif {
     opacity: 0.5;
   }
   .tx-date {
-    font-size: 0.82rem;
+    font-size: var(--font-14);
     color: var(--ink-soft);
     white-space: nowrap;
   }
@@ -740,19 +740,19 @@
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 0.15rem;
+    gap: var(--space-01);
     min-width: 0;
   }
   .tx-label {
-    font-size: 0.9rem;
+    font-size: var(--font-14);
     color: var(--ink);
   }
   .tx-sub, .simple-sub {
-    font-size: 0.75rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
   }
   .tx-amount, .simple-amount {
-    font-size: 0.95rem;
+    font-size: var(--font-16);
     font-weight: 600;
     white-space: nowrap;
     text-align: right;
@@ -778,26 +778,26 @@
   .title-row {
     display: flex;
     align-items: center;
-    gap: 0.6rem;
+    gap: var(--space-03);
     flex-wrap: wrap;
   }
   .badge-pasif {
-    font-size: 0.72rem;
+    font-size: var(--font-12);
     font-weight: 500;
     color: var(--ink-soft);
     background: var(--surface-2);
     border: 1px solid var(--hairline);
-    padding: 0.15rem 0.45rem;
-    border-radius: 4px;
+    padding: var(--space-01) var(--space-03);
+    border-radius: var(--radius-sm);
   }
   .btn-subtle {
     background: transparent;
     border: 1px solid var(--hairline);
     color: var(--ink-soft);
-    font-size: 0.8rem;
+    font-size: var(--font-12);
     font-weight: 500;
-    padding: 0.25rem 0.6rem;
-    border-radius: 4px;
+    padding: var(--space-02) var(--space-03);
+    border-radius: var(--radius-sm);
     cursor: pointer;
     transition: all 0.15s ease;
   }
@@ -808,16 +808,16 @@
   .edit-name-form {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--space-03);
     flex-wrap: wrap;
   }
   .edit-name-form input {
     background: var(--surface-2);
     border: 1px solid var(--hairline);
     color: var(--ink);
-    padding: 0.4rem 0.65rem;
-    border-radius: 6px;
-    font-size: 0.95rem;
+    padding: var(--space-03) var(--space-04);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-16);
     box-sizing: border-box;
     min-width: 160px;
   }
@@ -825,9 +825,9 @@
     background: #238636;
     color: #ffffff;
     border: 1px solid rgba(240, 246, 252, 0.1);
-    padding: 0.35rem 0.75rem;
-    border-radius: 6px;
-    font-size: 0.85rem;
+    padding: var(--space-02) var(--space-04);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-14);
     font-weight: 500;
     cursor: pointer;
   }
@@ -837,16 +837,16 @@
   .person-actions-card {
     background: var(--surface);
     border: 1px solid var(--hairline);
-    border-radius: 8px;
-    padding: 0.9rem 1.25rem;
+    border-radius: var(--radius-md);
+    padding: var(--space-05) var(--space-05);
   }
   .btn-danger-ghost {
     background: transparent;
     color: var(--loss);
     border: 1px solid rgba(239, 68, 68, 0.3);
-    padding: 0.35rem 0.85rem;
-    border-radius: 6px;
-    font-size: 0.82rem;
+    padding: var(--space-02) var(--space-04);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-14);
     font-weight: 500;
     cursor: pointer;
     transition: all 0.15s ease;
@@ -858,26 +858,26 @@
   .delete-confirm-box {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: var(--space-04);
   }
   .delete-warning {
     margin: 0;
-    font-size: 0.85rem;
+    font-size: var(--font-14);
     color: var(--ink);
     line-height: 1.4;
   }
   .delete-btn-row {
     display: flex;
     align-items: center;
-    gap: 0.6rem;
+    gap: var(--space-03);
   }
   .btn-danger-sm {
     background: var(--loss);
     color: #ffffff;
     border: 1px solid rgba(240, 246, 252, 0.1);
-    padding: 0.35rem 0.85rem;
-    border-radius: 6px;
-    font-size: 0.85rem;
+    padding: var(--space-02) var(--space-04);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-14);
     font-weight: 500;
     cursor: pointer;
   }
@@ -888,9 +888,9 @@
     background: #d97706;
     color: #ffffff;
     border: 1px solid rgba(240, 246, 252, 0.1);
-    padding: 0.35rem 0.85rem;
-    border-radius: 6px;
-    font-size: 0.85rem;
+    padding: var(--space-02) var(--space-04);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-14);
     font-weight: 500;
     cursor: pointer;
   }
@@ -898,29 +898,29 @@
     background: #b45309;
   }
   .error-msg {
-    font-size: 0.8rem;
+    font-size: var(--font-12);
     color: var(--loss);
-    margin-top: 0.25rem;
+    margin-top: var(--space-02);
   }
 
   .card-debt-alerts {
     background: var(--surface);
     border: 1px solid var(--hairline);
-    border-radius: 8px;
-    padding: 0.85rem 1.15rem;
+    border-radius: var(--radius-md);
+    padding: var(--space-04) var(--space-05);
     display: flex;
     flex-direction: column;
-    gap: 0.6rem;
+    gap: var(--space-03);
   }
   .alerts-title {
-    font-size: 0.82rem;
+    font-size: var(--font-14);
     font-weight: 600;
     color: var(--ink-soft);
   }
   .debt-pills {
     display: flex;
     flex-direction: column;
-    gap: 0.45rem;
+    gap: var(--space-03);
   }
   .debt-pill {
     display: flex;
@@ -928,9 +928,9 @@
     align-items: center;
     background: var(--surface-2);
     border: 1px solid var(--hairline);
-    border-radius: 6px;
-    padding: 0.6rem 0.85rem;
-    gap: 0.5rem;
+    border-radius: var(--radius-sm);
+    padding: var(--space-03) var(--space-04);
+    gap: var(--space-03);
   }
   .debt-pill.due {
     border-color: rgba(220, 53, 69, 0.4);
@@ -939,22 +939,22 @@
   .pill-info {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--space-03);
     flex-wrap: wrap;
-    font-size: 0.85rem;
+    font-size: var(--font-14);
   }
   .pill-type {
-    font-size: 0.78rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
   }
   .pill-amount {
-    font-size: 0.95rem;
+    font-size: var(--font-16);
     font-weight: 600;
   }
   .pill-card-link {
     color: var(--ink);
     text-decoration: none;
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
   }
   .pill-card-link:hover {
     color: var(--accent-defter);
@@ -968,18 +968,18 @@
   .pill-right {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--space-03);
     flex-shrink: 0;
   }
   .btn-pill-copy {
     min-inline-size: 24px;
     min-block-size: 24px;
-    padding: 0.25rem 0.6rem;
-    font-size: 0.74rem;
+    padding: var(--space-02) var(--space-03);
+    font-size: var(--font-12);
     font-weight: 500;
     background: var(--surface);
     border: 1px solid var(--hairline);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     color: var(--ink);
     cursor: pointer;
     transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;

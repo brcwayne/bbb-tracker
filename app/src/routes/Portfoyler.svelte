@@ -9,9 +9,11 @@
   import type { OpenPosition } from '../lib/data/derive'
   import { buildLedger, type SaleEvent } from '../lib/data/ledger'
   import { prices } from '../lib/prices.svelte'
-  import { money, settings } from '../lib/settings.svelte'
+  import { money, settings, levhaModu } from '../lib/settings.svelte'
   import { pct, lot, dateShort, DASH } from '../lib/format'
   import Donut from '../lib/charts/Donut.svelte'
+  import Kapak from '../lib/v3/Kapak.svelte'
+  import Plaka from '../lib/v3/Plaka.svelte'
   import SectionHeader from '../lib/ui/SectionHeader.svelte'
   import DataTable from '../lib/ui/DataTable.svelte'
   import EmptyState from '../lib/ui/EmptyState.svelte'
@@ -19,7 +21,7 @@
   let { dataset, view }: { dataset?: Dataset; view?: DerivedBundle } = $props()
   let selectedPortfolio = $state<string>('ALL')
 
-  const isV2 = $derived(Boolean((settings as any)?.uiMode === 'v2'))
+  const isV2 = $derived(Boolean(settings.uiMode !== 'classic'))
 
   const positionsByBroker = $derived.by(() => {
     if (!dataset) return new Map<string, OpenPosition[]>()
@@ -239,7 +241,7 @@
       html: true,
       fmt: (v: number | null, row: any) => {
         if (settings.basis === 'deger' && row.unpricedFallback) {
-          return `≈ ${money(row.toplamMaliyetUsd)} <span class="hint" style="display:block;font-size:0.8125rem;">güncel fiyat alınamadı, maliyet gösteriliyor</span>`
+          return `≈ ${money(row.toplamMaliyetUsd)} <span class="hint" style="display:block;font-size:var(--font-14);">güncel fiyat alınamadı, maliyet gösteriliyor</span>`
         }
         return v == null ? DASH : money(v)
       },
@@ -344,10 +346,28 @@
 {/snippet}
 
 {#if dataset && view}
-  <section class="portfoyler" class:v2-mode={(settings as any)?.uiMode === 'v2'}>
+  <section class="portfoyler" class:v2-mode={settings.uiMode !== 'classic'}>
     <SectionHeader title="Portföyler" />
 
-    {#if (settings as any)?.uiMode === 'v2'}
+    {#if levhaModu()}
+      <Kapak
+        baslik="Portföylerdeki açık değer"
+        buyuk={money(summaries.reduce((t, s) => t + s.acikDegerUsd, 0), { whole: true })}
+        alt={`Bugüne kadar toplam kâr/zarar ${money(summaries.reduce((t, s) => t + s.toplamKz, 0), { sign: true, whole: true })}`}
+      />
+      <Plaka
+        etiket="Portföylerin açık değere göre haritası"
+        dilimler={summaries.map((s) => ({
+          key: s.kod,
+          ad: s.kod,
+          deger: s.acikDegerUsd,
+          yazi: money(s.acikDegerUsd, { whole: true }),
+          alt: s.getiriPct != null ? `getiri ${pct(s.getiriPct, 1)}` : undefined,
+        }))}
+        secili={selectedPortfolio === 'ALL' ? null : selectedPortfolio}
+        sec={(k) => (selectedPortfolio = selectedPortfolio === k ? 'ALL' : k)}
+      />
+    {:else if settings.uiMode !== 'classic'}
       <div class="v2-bento-section">
         <div class="v2-bento-header">
           <div class="v2-bento-title-row">
@@ -617,44 +637,44 @@
 
 <style>
   .portfoyler {
-    padding: 1.25rem 1.25rem 2rem;
+    padding: var(--space-05) var(--space-05) var(--space-07);
     max-width: min(1240px, 96vw);
     margin: 0 auto;
   }
   .summary-card {
     background: var(--surface);
     border: 1px solid var(--hairline);
-    border-radius: 6px;
-    padding: 1rem 1.25rem;
-    margin-bottom: 1.5rem;
+    border-radius: var(--radius-sm);
+    padding: var(--space-05) var(--space-05);
+    margin-bottom: var(--space-06);
   }
   .summary-header {
-    margin-bottom: 0.75rem;
+    margin-bottom: var(--space-04);
   }
   .summary-header h3 {
-    margin: 0 0 0.2rem;
-    font-size: 0.95rem;
+    margin: 0 0 var(--space-02);
+    font-size: var(--font-16);
     font-weight: 700;
     color: var(--ink);
   }
   .summary-sub {
-    font-size: 0.8125rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
   }
   .summary-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.8125rem;
+    font-size: var(--font-12);
   }
   .summary-table th {
     text-align: left;
     font-weight: 600;
     color: var(--ink-soft);
-    padding: 0.45rem 0.6rem;
+    padding: var(--space-03) var(--space-03);
     border-bottom: 1px solid var(--hairline);
   }
   .summary-table td {
-    padding: 0.45rem 0.6rem;
+    padding: var(--space-03) var(--space-03);
     border-bottom: 1px solid var(--hairline);
     color: var(--ink);
   }
@@ -672,7 +692,7 @@
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 0.4rem;
+    gap: var(--space-03);
   }
   .pf-ad {
     color: var(--ink-soft);
@@ -683,38 +703,38 @@
     background: rgba(234, 179, 8, 0.15);
     color: var(--gold);
     border: 1px solid rgba(234, 179, 8, 0.3);
-    border-radius: 4px;
-    padding: 0.05rem 0.35rem;
-    font-size: 0.8125rem;
+    border-radius: var(--radius-sm);
+    padding: 1px var(--space-02);
+    font-size: var(--font-12);
     font-weight: 700;
     letter-spacing: 0.02em;
   }
   .badge-warn {
     display: inline-flex;
     align-items: center;
-    gap: 0.2rem;
+    gap: var(--space-02);
     background: rgba(234, 179, 8, 0.15);
     color: var(--gold);
     border: 1px solid rgba(234, 179, 8, 0.35);
-    border-radius: 4px;
-    padding: 0.05rem 0.35rem;
-    font-size: 0.8125rem;
+    border-radius: var(--radius-sm);
+    padding: 1px var(--space-02);
+    font-size: var(--font-12);
     font-weight: 600;
-    margin-left: 0.35rem;
+    margin-left: var(--space-02);
     vertical-align: middle;
   }
   .hint {
-    font-size: 0.8125rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
   }
   .honesty-hint {
-    margin-top: 0.75rem;
+    margin-top: var(--space-04);
     margin-bottom: 0;
     font-style: italic;
     line-height: 1.4;
   }
   .pie-group {
-    margin: 0.25rem 0 0.5rem;
+    margin: var(--space-02) 0 var(--space-03);
   }
   .pie-toggle {
     appearance: none;
@@ -722,10 +742,10 @@
     background: none;
     display: flex;
     align-items: center;
-    gap: 0.4rem;
-    padding: 0.35rem 0;
+    gap: var(--space-03);
+    padding: var(--space-02) 0;
     font: inherit;
-    font-size: 0.8125rem;
+    font-size: var(--font-12);
     font-weight: 600;
     letter-spacing: 0.02em;
     color: var(--ink-soft);
@@ -737,7 +757,7 @@
   .chev {
     display: inline-block;
     transition: transform 0.12s ease;
-    font-size: 0.8125rem;
+    font-size: var(--font-12);
   }
   .chev.open {
     transform: rotate(90deg);
@@ -747,33 +767,33 @@
     grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
     align-items: start;
     justify-items: center;
-    gap: 1.25rem 1rem;
-    margin: 0.5rem 0 1.5rem;
+    gap: var(--space-05) var(--space-05);
+    margin: var(--space-03) 0 var(--space-06);
   }
   .pie-item {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.4rem;
+    gap: var(--space-03);
   }
   .pie-label {
-    font-size: 0.8125rem;
+    font-size: var(--font-12);
     font-weight: 600;
     color: var(--ink-soft);
   }
   .panel {
     background: var(--surface);
     border: 1px solid var(--hairline);
-    border-radius: 6px;
-    padding: 1rem 1.25rem 1.25rem;
-    margin-bottom: 1.5rem;
+    border-radius: var(--radius-sm);
+    padding: var(--space-05) var(--space-05) var(--space-05);
+    margin-bottom: var(--space-06);
   }
   .panel-header {
     display: flex;
     flex-direction: column;
-    gap: 0.35rem;
-    margin-bottom: 0.85rem;
-    padding-bottom: 0.6rem;
+    gap: var(--space-02);
+    margin-bottom: var(--space-04);
+    padding-bottom: var(--space-03);
     border-bottom: 1px solid var(--hairline);
   }
   .ph-top {
@@ -781,76 +801,76 @@
     justify-content: space-between;
     align-items: baseline;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: var(--space-03);
   }
   .ph-title {
-    font-size: 1.125rem;
+    font-size: var(--font-18);
     font-weight: 700;
     margin: 0;
     color: var(--ink);
   }
   .ph-kz {
-    font-size: 0.95rem;
+    font-size: var(--font-16);
     font-weight: 700;
   }
   .ph-line {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.35rem;
-    font-size: 0.8125rem;
+    gap: var(--space-02);
+    font-size: var(--font-12);
     color: var(--ink-soft);
   }
   .closed-trades {
-    margin-top: 1rem;
+    margin-top: var(--space-05);
     border-top: 1px solid var(--hairline);
-    padding-top: 0.5rem;
+    padding-top: var(--space-03);
   }
   .closed-trades-summary {
     cursor: pointer;
-    font-size: 0.8125rem;
+    font-size: var(--font-12);
     font-weight: 600;
     color: var(--ink-soft);
-    padding: 0.25rem 0;
+    padding: var(--space-02) 0;
     user-select: none;
   }
   .closed-trades-summary:hover {
     color: var(--ink);
   }
   .rowdetail {
-    padding: 0.75rem 1rem 1rem;
+    padding: var(--space-04) var(--space-05) var(--space-05);
     background: var(--surface);
     border-top: 1px solid var(--hairline);
   }
   .bd-section {
-    margin-bottom: 0.85rem;
+    margin-bottom: var(--space-04);
   }
   .bd-title {
-    font-size: 0.8125rem;
+    font-size: var(--font-12);
     font-weight: 700;
     color: var(--ink);
     letter-spacing: 0.02em;
-    margin-bottom: 0.45rem;
+    margin-bottom: var(--space-03);
   }
   .bd-grid {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: var(--space-03);
   }
   .bd-card {
     background: var(--surface-raised, rgba(255, 255, 255, 0.04));
     border: 1px solid var(--hairline);
-    border-radius: 6px;
-    padding: 0.45rem 0.75rem;
+    border-radius: var(--radius-sm);
+    padding: var(--space-03) var(--space-04);
     display: flex;
     flex-direction: column;
-    gap: 0.2rem;
+    gap: var(--space-02);
     min-width: 140px;
   }
   .bd-broker-title {
     display: flex;
     align-items: center;
-    gap: 0.3rem;
-    font-size: 0.8125rem;
+    gap: var(--space-02);
+    font-size: var(--font-12);
   }
   .bd-name {
     font-weight: 600;
@@ -858,31 +878,31 @@
   }
   .bd-code {
     color: var(--ink-soft);
-    font-size: 0.8125rem;
+    font-size: var(--font-12);
   }
   .bd-lot-info {
     display: flex;
     align-items: baseline;
-    gap: 0.4rem;
+    gap: var(--space-03);
   }
   .bd-lot {
-    font-size: 0.95rem;
+    font-size: var(--font-16);
     font-weight: 700;
     color: var(--gold, #f59e0b);
   }
   .bd-pct {
-    font-size: 0.8125rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
   }
   .bd-cost {
-    font-size: 0.8125rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
   }
   .rd-sum {
-    font-size: 0.8125rem;
+    font-size: var(--font-12);
     font-weight: 600;
     color: var(--ink-soft);
-    margin-bottom: 0.4rem;
+    margin-bottom: var(--space-03);
   }
   .subtable-wrap {
     overflow-x: auto;
@@ -890,17 +910,17 @@
   .subtable {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.8125rem;
+    font-size: var(--font-12);
   }
   .subtable th {
     text-align: left;
     font-weight: 600;
     color: var(--ink-soft);
-    padding: 0.25rem 0.5rem;
+    padding: var(--space-02) var(--space-03);
     border-bottom: 1px solid var(--hairline);
   }
   .subtable td {
-    padding: 0.25rem 0.5rem;
+    padding: var(--space-02) var(--space-03);
     border-bottom: 1px solid var(--hairline);
     color: var(--ink);
   }
@@ -938,13 +958,13 @@
     white-space: nowrap;
   }
   .more-txns {
-    font-size: 0.8125rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
-    margin: 0.35rem 0 0;
+    margin: var(--space-02) 0 0;
     font-style: italic;
   }
   .muted {
-    font-size: 0.8125rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
     margin: 0;
   }
@@ -953,11 +973,11 @@
      V2 KOMUTA MERKEZİ (OBSİDYEN & KEHRİBAR) STİLLERİ
      ========================================================================= */
   .v2-bento-section {
-    margin-bottom: 1.75rem;
+    margin-bottom: var(--space-06);
     background: linear-gradient(180deg, rgba(245, 158, 11, 0.04) 0%, transparent 100%);
     border: 1px solid rgba(245, 158, 11, 0.2);
-    border-radius: 18px;
-    padding: 1.25rem 1.5rem 1.5rem;
+    border-radius: var(--radius-lg);
+    padding: var(--space-05) var(--space-06) var(--space-06);
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
   }
   .v2-bento-header {
@@ -965,16 +985,16 @@
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 1rem;
-    margin-bottom: 1.25rem;
+    gap: var(--space-05);
+    margin-bottom: var(--space-05);
   }
   .v2-bento-title-row {
     display: flex;
     flex-direction: column;
-    gap: 0.35rem;
+    gap: var(--space-02);
   }
   .v2-section-badge {
-    font-size: 0.75rem;
+    font-size: var(--font-12);
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.08em;
@@ -982,14 +1002,14 @@
   }
   .v2-bento-title {
     margin: 0;
-    font-size: 1.25rem;
+    font-size: var(--font-20);
     font-weight: 800;
     color: var(--ink);
   }
   .v2-filter-pills {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--space-03);
     flex-wrap: wrap;
   }
   .v2-pill {
@@ -997,9 +1017,9 @@
     background: var(--surface-2, #181b22);
     border: 1px solid var(--hairline, rgba(255, 255, 255, 0.08));
     color: var(--ink-soft);
-    padding: 0.4rem 0.85rem;
-    border-radius: 9999px;
-    font-size: 0.88rem;
+    padding: var(--space-03) var(--space-04);
+    border-radius: var(--radius-full);
+    font-size: var(--font-14);
     font-weight: 600;
     cursor: pointer;
     transition: all 0.18s ease;
@@ -1020,16 +1040,16 @@
   .v2-bento-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 1.15rem;
+    gap: var(--space-05);
   }
   .v2-bento-card {
     background: var(--surface, #12141a);
     border: 1px solid var(--hairline, rgba(255, 255, 255, 0.08));
-    border-radius: 14px;
-    padding: 1.15rem 1.25rem;
+    border-radius: var(--radius-lg);
+    padding: var(--space-05) var(--space-05);
     display: flex;
     flex-direction: column;
-    gap: 0.85rem;
+    gap: var(--space-04);
     cursor: pointer;
     transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
     outline: none;
@@ -1048,38 +1068,38 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--space-03);
   }
   .v2-card-name-group {
     display: flex;
     align-items: baseline;
-    gap: 0.4rem;
+    gap: var(--space-03);
   }
   .v2-card-kod {
-    font-size: 1.25rem;
+    font-size: var(--font-20);
     font-weight: 800;
     color: var(--ink);
     letter-spacing: -0.01em;
   }
   .v2-card-ad {
-    font-size: 0.88rem;
+    font-size: var(--font-14);
     color: var(--ink-soft);
     font-weight: 500;
   }
   .v2-badge-saklama {
-    font-size: 0.78rem;
+    font-size: var(--font-12);
     font-weight: 700;
-    padding: 0.15rem 0.5rem;
-    border-radius: 6px;
+    padding: var(--space-01) var(--space-03);
+    border-radius: var(--radius-sm);
     background: rgba(234, 179, 8, 0.15);
     color: var(--gold, #f59e0b);
     border: 1px solid rgba(234, 179, 8, 0.35);
   }
   .v2-kz-badge {
-    font-size: 0.92rem;
+    font-size: var(--font-14);
     font-weight: 700;
-    padding: 0.2rem 0.55rem;
-    border-radius: 6px;
+    padding: var(--space-02) var(--space-03);
+    border-radius: var(--radius-sm);
     font-family: var(--font-num);
     background: rgba(255, 255, 255, 0.05);
   }
@@ -1097,25 +1117,25 @@
   .v2-card-body {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 0.75rem;
-    padding: 0.6rem 0;
+    gap: var(--space-04);
+    padding: var(--space-03) 0;
     border-top: 1px solid var(--hairline, rgba(255, 255, 255, 0.06));
     border-bottom: 1px solid var(--hairline, rgba(255, 255, 255, 0.06));
   }
   .v2-stat-row {
     display: flex;
     flex-direction: column;
-    gap: 0.2rem;
+    gap: var(--space-02);
   }
   .v2-stat-label {
-    font-size: 0.78rem;
+    font-size: var(--font-12);
     font-weight: 600;
     color: var(--ink-soft);
     text-transform: uppercase;
     letter-spacing: 0.04em;
   }
   .v2-stat-val {
-    font-size: 1.12rem;
+    font-size: var(--font-18);
     font-weight: 700;
     color: var(--ink);
   }
@@ -1123,13 +1143,13 @@
   .v2-winrate-box {
     display: flex;
     flex-direction: column;
-    gap: 0.35rem;
+    gap: var(--space-02);
   }
   .v2-winrate-labels {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    font-size: 0.82rem;
+    font-size: var(--font-14);
   }
   .v2-wr-text {
     color: var(--ink-soft);
@@ -1143,17 +1163,17 @@
     width: 100%;
     height: 8px;
     background: rgba(255, 255, 255, 0.08);
-    border-radius: 9999px;
+    border-radius: var(--radius-full);
     overflow: hidden;
   }
   .v2-progress-fill {
     height: 100%;
     background: linear-gradient(90deg, #d97706, #fbbf24);
-    border-radius: 9999px;
+    border-radius: var(--radius-full);
     transition: width 0.35s ease;
   }
   .v2-trade-count {
-    font-size: 0.78rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
     text-align: right;
   }
@@ -1161,8 +1181,8 @@
   /* V2 Typography and Card Elevation in .v2-mode */
   .portfoyler.v2-mode .summary-card,
   .portfoyler.v2-mode .panel {
-    border-radius: 16px;
-    padding: 1.5rem;
+    border-radius: var(--radius-lg);
+    padding: var(--space-06);
     background: var(--surface);
     border: 1px solid rgba(255, 255, 255, 0.08);
     box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28);
@@ -1175,56 +1195,59 @@
   }
 
   .portfoyler.v2-mode .summary-header h3 {
-    font-size: 1.25rem;
+    font-size: var(--font-20);
     font-weight: 800;
   }
   .portfoyler.v2-mode .summary-sub {
-    font-size: 0.95rem;
+    font-size: var(--font-16);
   }
   .portfoyler.v2-mode .summary-table,
   .portfoyler.v2-mode .subtable {
-    font-size: 0.95rem;
+    font-size: var(--font-16);
   }
   .portfoyler.v2-mode .summary-table th,
   .portfoyler.v2-mode .subtable th {
-    font-size: 0.88rem;
-    padding: 0.65rem 0.75rem;
+    font-size: var(--font-14);
+    padding: var(--space-04) var(--space-04);
   }
   .portfoyler.v2-mode .summary-table td,
   .portfoyler.v2-mode .subtable td {
-    padding: 0.65rem 0.75rem;
+    padding: var(--space-04) var(--space-04);
   }
   .portfoyler.v2-mode .ph-title {
-    font-size: 1.4rem;
+    font-size: var(--font-24);
     font-weight: 800;
   }
   .portfoyler.v2-mode .ph-kz {
-    font-size: 1.15rem;
+    font-size: var(--font-18);
   }
   .portfoyler.v2-mode .ph-line {
-    font-size: 0.95rem;
-    gap: 0.6rem;
+    font-size: var(--font-16);
+    gap: var(--space-03);
   }
   .portfoyler.v2-mode .pie-toggle {
-    font-size: 0.95rem;
-    padding: 0.5rem 0;
+    font-size: var(--font-16);
+    padding: var(--space-03) 0;
   }
   .portfoyler.v2-mode .pie-label {
-    font-size: 0.92rem;
+    font-size: var(--font-14);
   }
   .portfoyler.v2-mode .hint,
   .portfoyler.v2-mode .muted,
   .portfoyler.v2-mode .closed-trades-summary {
-    font-size: 0.92rem;
+    font-size: var(--font-14);
   }
   .portfoyler.v2-mode .bd-card {
-    border-radius: 12px;
-    padding: 0.65rem 0.95rem;
+    border-radius: var(--radius-md);
+    padding: var(--space-04) var(--space-05);
   }
   .portfoyler.v2-mode .bd-title {
-    font-size: 0.95rem;
+    font-size: var(--font-16);
   }
   .portfoyler.v2-mode .bd-lot {
-    font-size: 1.1rem;
+    font-size: var(--font-18);
+  }
+  .summary-card {
+    overflow-x: auto;
   }
 </style>

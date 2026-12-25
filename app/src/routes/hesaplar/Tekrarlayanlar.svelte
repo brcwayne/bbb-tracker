@@ -8,16 +8,22 @@
   import { materialize } from '../../lib/data/recurring'
   import { newRecurringRuleId } from '../../lib/data/ids'
   import { tryFmt, usd, fmtCurrency, todayLocalIso } from '../../lib/format'
+  import { settings, toTry, levhaModu } from '../../lib/settings.svelte'
+  import Kapak from '../../lib/v3/Kapak.svelte'
+  import Odemeler from '../../lib/v3/Odemeler.svelte'
+  import { yaklasanOdemeler } from '../../lib/v3/ozet'
   import EmptyState from '../../lib/ui/EmptyState.svelte'
 
   let {
     dataset,
     source,
     store,
+    today = todayLocalIso(),
   }: {
     dataset?: Dataset | null
     source?: DataSource
     store?: Writable<AppState>
+    today?: string
   } = $props()
 
   const isDrive = $derived(Boolean(source?.save))
@@ -241,6 +247,27 @@
     <div class="alert-error">{actionError}</div>
   {/if}
 
+  {#if levhaModu()}
+    {@const hepsi = yaklasanOdemeler(dataset?.personalTx ?? [], today)}
+    {@const sirada = hepsi.filter((r) => r.tarih >= today)}
+    <Kapak
+      baslik="Önümüzdeki 30 günde planlı ödemen"
+      buyuk={tryFmt(sirada.reduce((t, r) => t + toTry(r.tutar, r.paraBirimi), 0))}
+      alt={sirada.length ? `${sirada.length} ödeme` : 'Planlanmış ödeme yok'}
+    />
+    <Odemeler
+      {today}
+      baslik="Sırayla"
+      odemeler={hepsi.map((r) => ({
+        key: r.id,
+        ad: r.aciklama || catName(r.kategori),
+        alt: `${catName(r.kategori)} · ${accounts.find((a) => a.kod === r.hesap)?.ad ?? r.hesap}`,
+        tarih: r.tarih,
+        tutar: fmtCurrency(r.tutar, r.paraBirimi),
+      }))}
+    />
+  {/if}
+
   <div class="header-row">
     <h2>Tekrarlayan İşlemler</h2>
     <div class="header-actions">
@@ -363,7 +390,7 @@
 
 <style>
   .tekrarlar-container {
-    padding: 1rem 1.25rem;
+    padding: var(--space-05) var(--space-05);
     max-width: 700px;
     margin: 0 auto;
   }
@@ -371,20 +398,20 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 1rem;
+    margin-bottom: var(--space-05);
   }
   .header-actions {
     display: flex;
-    gap: 0.5rem;
+    gap: var(--space-03);
     align-items: center;
   }
   .btn-secondary {
     background: var(--surface-2);
     color: var(--ink);
     border: 1px solid var(--hairline);
-    padding: 0.5rem 0.85rem;
-    border-radius: 6px;
-    font-size: 0.85rem;
+    padding: var(--space-03) var(--space-04);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-14);
     cursor: pointer;
     font-weight: 500;
   }
@@ -398,22 +425,22 @@
   .add-form {
     background: var(--surface);
     border: 1px solid var(--hairline);
-    border-radius: 8px;
-    padding: 1rem;
-    margin-bottom: 1rem;
+    border-radius: var(--radius-md);
+    padding: var(--space-05);
+    margin-bottom: var(--space-05);
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: var(--space-04);
   }
   .row {
     display: flex;
-    gap: 0.75rem;
+    gap: var(--space-04);
     flex-wrap: wrap;
   }
   .field {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
+    gap: var(--space-02);
     flex: 1;
     min-width: 120px;
   }
@@ -426,16 +453,16 @@
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: var(--space-03);
   }
   .rule-row {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: var(--space-04);
     background: var(--surface);
     border: 1px solid var(--hairline);
-    border-radius: 8px;
-    padding: 0.6rem 0.9rem;
+    border-radius: var(--radius-md);
+    padding: var(--space-03) var(--space-05);
   }
   .rule-row.pasif {
     opacity: 0.5;
@@ -446,7 +473,7 @@
     flex-direction: column;
   }
   .rule-sub {
-    font-size: 0.78rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
   }
   .rule-amount {
@@ -460,18 +487,18 @@
     background: rgba(224, 86, 96, 0.12);
     color: var(--loss);
     border: 1px solid var(--loss);
-    border-radius: 6px;
-    padding: 0.5rem 0.75rem;
-    margin-bottom: 0.75rem;
+    border-radius: var(--radius-sm);
+    padding: var(--space-03) var(--space-04);
+    margin-bottom: var(--space-04);
   }
 
   .btn-primary {
     background: #238636;
     color: #ffffff;
     border: 1px solid rgba(240, 246, 252, 0.1);
-    padding: 0.5rem 1rem;
-    border-radius: 6px;
-    font-size: 0.9rem;
+    padding: var(--space-03) var(--space-05);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-14);
     font-weight: 500;
     cursor: pointer;
   }
@@ -487,10 +514,10 @@
     background: transparent;
     border: 0;
     color: var(--ink-soft);
-    padding: 0.2rem 0.35rem;
-    font-size: 0.9rem;
+    padding: var(--space-02) var(--space-02);
+    font-size: var(--font-14);
     cursor: pointer;
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     transition: background 0.15s ease, color 0.15s ease;
   }
   .btn-icon:hover:not(:disabled) {

@@ -10,9 +10,9 @@
 <style>
   .empty-state {
     text-align: center;
-    padding: 2rem 1rem;
+    padding: var(--space-07) var(--space-05);
     border: 1px solid var(--hairline);
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     background: var(--surface);
     color: var(--ink-soft);
   }
@@ -22,7 +22,7 @@
     color: var(--ink);
   }
   .empty-detail {
-    margin: 0.25rem 0 0;
-    font-size: 0.85em;
+    margin: var(--space-02) 0 0;
+    font-size: max(var(--font-12), 0.85em);
   }
 </style>

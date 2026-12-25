@@ -28,8 +28,27 @@ describe('ThemeToggle', () => {
 
     await fireEvent.click(v2Btn)
     expect(settings.uiMode).toBe('v2')
-    expect(v2Btn.textContent).toContain('✨ V2 Aktif')
+    expect(v2Btn.textContent).toContain('✨ V3 Tasarım')
     expect(getByTestId('font-scale-group')).toBeInTheDocument()
+  })
+
+  it('cycles classic -> v2 -> v3 -> v4 -> classic with one button', async () => {
+    setUiMode('classic')
+    const { getByTestId } = render(ThemeToggle)
+    const btn = getByTestId('v2-toggle')
+    await fireEvent.click(btn)
+    expect(settings.uiMode).toBe('v2')
+    await fireEvent.click(btn)
+    expect(settings.uiMode).toBe('v3')
+    expect(document.documentElement.getAttribute('data-look')).toBe('v3')
+    expect(document.documentElement.getAttribute('data-ui')).toBe('v2')
+    expect(btn.textContent).toContain('V4')
+    await fireEvent.click(btn)
+    expect(settings.uiMode).toBe('v4')
+    expect(document.documentElement.getAttribute('data-skin')).toBe('glass')
+    await fireEvent.click(btn)
+    expect(settings.uiMode).toBe('classic')
+    expect(document.documentElement.hasAttribute('data-look')).toBe(false)
   })
 
   it('allows scaling font size when v2 is active', async () => {

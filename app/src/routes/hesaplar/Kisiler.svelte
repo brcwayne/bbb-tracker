@@ -204,66 +204,66 @@
 
 <style>
   .empty-container {
-    padding: 3rem 1rem;
+    padding: var(--space-09) var(--space-05);
   }
   .page-container {
-    padding: 1rem 1.25rem;
+    padding: var(--space-05) var(--space-05);
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
+    gap: var(--space-05);
     max-width: 1000px;
     margin: 0 auto;
   }
   .offline-note {
     background: var(--surface-2);
     border: 1px solid var(--hairline);
-    border-radius: 6px;
-    padding: 0.6rem 0.85rem;
-    font-size: 0.82rem;
+    border-radius: var(--radius-sm);
+    padding: var(--space-03) var(--space-04);
+    font-size: var(--font-14);
     color: var(--ink-soft);
   }
   .error-banner {
-    margin-top: 1rem;
+    margin-top: var(--space-05);
     background: rgba(239, 68, 68, 0.1);
     border: 1px solid var(--loss);
     color: var(--loss);
-    padding: 0.6rem 0.85rem;
-    border-radius: 6px;
-    font-size: 0.82rem;
+    padding: var(--space-03) var(--space-04);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-14);
   }
   .section-card {
     background: var(--surface);
     border: 1px solid var(--hairline);
-    border-radius: 8px;
-    padding: 1.1rem 1.25rem;
+    border-radius: var(--radius-md);
+    padding: var(--space-05) var(--space-05);
   }
   .section-title {
-    font-size: 0.95rem;
+    font-size: var(--font-16);
     font-weight: 600;
-    margin: 0 0 1rem 0;
+    margin: 0 0 var(--space-05) 0;
     color: var(--ink-soft);
   }
   .empty-hint {
-    font-size: 0.85rem;
+    font-size: var(--font-14);
     color: var(--ink-soft);
-    margin: 1rem 0 0;
+    margin: var(--space-05) 0 0;
   }
   .hint-gap {
-    margin: 0 0 0.9rem;
+    margin: 0 0 var(--space-05);
   }
   .balances-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 1rem;
+    gap: var(--space-05);
   }
   .balance-card {
     background: var(--surface-2);
     border: 1px solid var(--hairline);
-    border-radius: 6px;
-    padding: 1rem;
+    border-radius: var(--radius-sm);
+    padding: var(--space-05);
     display: flex;
     flex-direction: column;
-    gap: 0.6rem;
+    gap: var(--space-03);
     text-decoration: none;
     color: inherit;
     transition: border-color 0.15s ease;
@@ -280,37 +280,37 @@
     align-items: center;
   }
   .badge-pasif {
-    font-size: 0.68rem;
+    font-size: var(--font-12);
     font-weight: 500;
     color: var(--ink-soft);
     background: var(--surface);
     border: 1px solid var(--hairline);
-    padding: 0.1rem 0.35rem;
-    border-radius: 4px;
+    padding: var(--space-01) var(--space-02);
+    border-radius: var(--radius-sm);
   }
   .pasif-section {
-    margin-top: 1.25rem;
-    padding-top: 1.25rem;
+    margin-top: var(--space-05);
+    padding-top: var(--space-05);
     border-top: 1px dashed var(--hairline);
   }
   .pasif-title {
-    font-size: 0.85rem;
+    font-size: var(--font-14);
     font-weight: 600;
     color: var(--ink-soft);
-    margin: 0 0 0.8rem 0;
+    margin: 0 0 var(--space-04) 0;
   }
   .person-name {
-    font-size: 1.05rem;
+    font-size: var(--font-16);
     font-weight: 600;
     color: var(--ink);
   }
   .amounts {
     display: flex;
     flex-direction: column;
-    gap: 0.15rem;
+    gap: var(--space-01);
   }
   .fig-val {
-    font-size: 1.15rem;
+    font-size: var(--font-18);
     font-weight: 600;
     color: var(--ink);
   }
@@ -330,33 +330,33 @@
   .add-person {
     display: flex;
     flex-direction: column;
-    gap: 0.35rem;
+    gap: var(--space-02);
   }
   label {
-    font-size: 0.8rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
   }
   .add-row {
     display: flex;
-    gap: 0.6rem;
+    gap: var(--space-03);
   }
   input {
     flex: 1;
     background: var(--surface-2);
     border: 1px solid var(--hairline);
     color: var(--ink);
-    padding: 0.5rem 0.65rem;
-    border-radius: 6px;
-    font-size: 0.9rem;
+    padding: var(--space-03) var(--space-04);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-14);
     box-sizing: border-box;
   }
   .btn-primary {
     background: #238636;
     color: #ffffff;
     border: 1px solid rgba(240, 246, 252, 0.1);
-    padding: 0.5rem 1rem;
-    border-radius: 6px;
-    font-size: 0.9rem;
+    padding: var(--space-03) var(--space-05);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-14);
     font-weight: 500;
     cursor: pointer;
   }

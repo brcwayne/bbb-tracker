@@ -165,31 +165,31 @@
   .form-container {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: var(--space-05);
     color: var(--ink);
   }
   .alert-error {
     background: rgba(248, 81, 73, 0.15);
     border: 1px solid rgba(248, 81, 73, 0.4);
     color: #f85149;
-    padding: 0.6rem 0.8rem;
-    border-radius: 6px;
-    font-size: 0.85rem;
+    padding: var(--space-03) var(--space-04);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-14);
   }
   form {
     display: flex;
     flex-direction: column;
-    gap: 0.9rem;
+    gap: var(--space-05);
   }
   .row {
     display: flex;
-    gap: 0.75rem;
+    gap: var(--space-04);
     flex-wrap: wrap;
   }
   .field {
     display: flex;
     flex-direction: column;
-    gap: 0.35rem;
+    gap: var(--space-02);
     flex: 1;
     min-width: 8rem;
   }
@@ -200,7 +200,7 @@
     flex: 2;
   }
   label {
-    font-size: 0.8rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
   }
   input,
@@ -208,25 +208,25 @@
     background: var(--surface-2);
     border: 1px solid var(--hairline);
     color: var(--ink);
-    padding: 0.5rem 0.65rem;
-    border-radius: 6px;
-    font-size: 0.9rem;
+    padding: var(--space-03) var(--space-04);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-14);
     box-sizing: border-box;
     width: 100%;
   }
   .actions {
     display: flex;
     justify-content: flex-end;
-    gap: 0.6rem;
-    margin-top: 0.5rem;
+    gap: var(--space-03);
+    margin-top: var(--space-03);
   }
   .btn-primary {
     background: #238636;
     color: #ffffff;
     border: 1px solid rgba(240, 246, 252, 0.1);
-    padding: 0.5rem 1rem;
-    border-radius: 6px;
-    font-size: 0.9rem;
+    padding: var(--space-03) var(--space-05);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-14);
     font-weight: 500;
     cursor: pointer;
   }
@@ -241,9 +241,9 @@
     background: transparent;
     border: 1px solid var(--hairline);
     color: var(--ink);
-    padding: 0.5rem 0.9rem;
-    border-radius: 6px;
-    font-size: 0.9rem;
+    padding: var(--space-03) var(--space-05);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-14);
     cursor: pointer;
   }
 </style>

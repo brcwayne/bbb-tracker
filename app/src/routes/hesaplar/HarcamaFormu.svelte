@@ -816,37 +816,37 @@
   .form-container {
     background: var(--surface);
     border: 1px solid var(--hairline);
-    border-radius: 8px;
-    padding: 1.25rem 1.5rem;
+    border-radius: var(--radius-md);
+    padding: var(--space-05) var(--space-06);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   }
   .form-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 1rem;
+    margin-bottom: var(--space-05);
     border-bottom: 1px solid var(--hairline);
-    padding-bottom: 0.5rem;
+    padding-bottom: var(--space-03);
   }
   .form-header h3 {
     margin: 0;
-    font-size: 1.05rem;
+    font-size: var(--font-16);
     color: var(--ink);
   }
   form {
     display: flex;
     flex-direction: column;
-    gap: 0.85rem;
+    gap: var(--space-04);
   }
   .row {
     display: flex;
-    gap: 0.75rem;
+    gap: var(--space-04);
     flex-wrap: wrap;
   }
   .field {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
+    gap: var(--space-02);
     flex: 1;
     min-width: 140px;
   }
@@ -857,7 +857,7 @@
     flex: 2;
   }
   label {
-    font-size: 0.75rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
     text-transform: uppercase;
     letter-spacing: 0.04em;
@@ -867,9 +867,9 @@
     background: var(--surface-2);
     color: var(--ink);
     border: 1px solid var(--hairline);
-    padding: 0.45rem 0.65rem;
-    border-radius: 4px;
-    font-size: 0.9rem;
+    padding: var(--space-03) var(--space-04);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-14);
   }
   input:focus,
   select:focus {
@@ -879,44 +879,44 @@
   .plan-box {
     background: rgba(201, 168, 106, 0.1);
     border: 1px dashed rgba(201, 168, 106, 0.4);
-    border-radius: 6px;
-    padding: 0.6rem 0.85rem;
+    border-radius: var(--radius-sm);
+    padding: var(--space-03) var(--space-04);
     display: flex;
     align-items: center;
-    gap: 0.6rem;
-    font-size: 0.85rem;
+    gap: var(--space-03);
+    font-size: var(--font-14);
     color: var(--ink);
   }
   .badge {
     background: var(--gold);
     color: #121212;
-    padding: 0.15rem 0.4rem;
-    border-radius: 4px;
-    font-size: 0.72rem;
+    padding: var(--space-01) var(--space-03);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-12);
     font-weight: 600;
   }
   .alert-error {
     background: rgba(224, 86, 96, 0.15);
     border: 1px solid var(--loss);
     color: var(--loss);
-    padding: 0.6rem 0.85rem;
-    border-radius: 4px;
-    font-size: 0.85rem;
-    margin-bottom: 0.75rem;
+    padding: var(--space-03) var(--space-04);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-14);
+    margin-bottom: var(--space-04);
   }
   .actions {
     display: flex;
     justify-content: flex-end;
-    gap: 0.65rem;
-    margin-top: 0.5rem;
+    gap: var(--space-04);
+    margin-top: var(--space-03);
   }
   .btn-primary {
     background: var(--accent-defter, #c9a86a);
     color: #121212;
     border: none;
-    border-radius: 4px;
-    padding: 0.45rem 1rem;
-    font-size: 0.88rem;
+    border-radius: var(--radius-sm);
+    padding: var(--space-03) var(--space-05);
+    font-size: var(--font-14);
     font-weight: 600;
     cursor: pointer;
   }
@@ -924,25 +924,25 @@
     background: var(--surface-2);
     color: var(--ink-soft);
     border: 1px solid var(--hairline);
-    border-radius: 4px;
-    padding: 0.45rem 0.85rem;
-    font-size: 0.88rem;
+    border-radius: var(--radius-sm);
+    padding: var(--space-03) var(--space-04);
+    font-size: var(--font-14);
     cursor: pointer;
   }
   .btn-ghost {
     background: none;
     border: none;
     color: var(--ink-soft);
-    font-size: 1.1rem;
+    font-size: var(--font-18);
     cursor: pointer;
   }
   .confirm-box {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: var(--space-05);
   }
   .confirm-title {
-    font-size: 0.95rem;
+    font-size: var(--font-16);
     font-weight: 600;
     color: var(--ink);
     margin: 0;
@@ -950,11 +950,11 @@
   .summary-list {
     display: grid;
     grid-template-columns: auto 1fr;
-    gap: 0.4rem 1rem;
+    gap: var(--space-03) var(--space-05);
     background: var(--surface-2);
-    padding: 0.85rem 1rem;
-    border-radius: 6px;
-    font-size: 0.88rem;
+    padding: var(--space-04) var(--space-05);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-14);
   }
   .summary-list dt {
     color: var(--ink-soft);
@@ -973,13 +973,13 @@
   .checkbox-field {
     display: flex;
     align-items: center;
-    padding: 0.25rem 0;
+    padding: var(--space-02) 0;
   }
   .checkbox-label {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
-    font-size: 0.88rem;
+    gap: var(--space-03);
+    font-size: var(--font-14);
     font-weight: 500;
     cursor: pointer;
     color: var(--ink);
@@ -1001,7 +1001,7 @@
     background: transparent;
     border: none;
     color: var(--accent-defter, #c9a86a);
-    font-size: 0.75rem;
+    font-size: var(--font-12);
     font-weight: 600;
     cursor: pointer;
     padding: 0;
@@ -1012,24 +1012,24 @@
   .taksit-card {
     background: rgba(201, 168, 106, 0.08);
     border: 1px solid rgba(201, 168, 106, 0.25);
-    border-radius: 6px;
-    padding: 0.75rem 0.9rem;
+    border-radius: var(--radius-sm);
+    padding: var(--space-04) var(--space-05);
     display: flex;
     flex-direction: column;
-    gap: 0.6rem;
+    gap: var(--space-03);
   }
   .taksit-row {
     display: flex;
-    gap: 0.75rem;
+    gap: var(--space-04);
     align-items: flex-start;
   }
   .taksit-preview-box {
     flex: 2;
     background: var(--surface-2);
     border: 1px solid var(--hairline);
-    border-radius: 6px;
-    padding: 0.5rem 0.75rem;
-    font-size: 0.85rem;
+    border-radius: var(--radius-sm);
+    padding: var(--space-03) var(--space-04);
+    font-size: var(--font-14);
   }
   .taksit-preview-main {
     display: flex;
@@ -1037,47 +1037,47 @@
     align-items: center;
   }
   .taksit-preview-sub {
-    font-size: 0.75rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
     text-align: right;
   }
   .taksit-preview-dates {
-    font-size: 0.75rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
-    margin-top: 0.25rem;
+    margin-top: var(--space-02);
   }
   .tekrar-card {
     background: rgba(201, 168, 106, 0.08);
     border: 1px solid rgba(201, 168, 106, 0.25);
-    border-radius: 6px;
-    padding: 0.65rem 0.85rem;
+    border-radius: var(--radius-sm);
+    padding: var(--space-04) var(--space-04);
     display: flex;
     flex-direction: column;
-    gap: 0.4rem;
-    margin-top: 0.35rem;
+    gap: var(--space-03);
+    margin-top: var(--space-02);
   }
   .tekrar-phrase {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--space-03);
     flex-wrap: wrap;
-    font-size: 0.9rem;
+    font-size: var(--font-14);
     color: var(--ink);
   }
   .tekrar-label {
     color: var(--ink);
   }
   .tekrar-select {
-    padding: 0.3rem 0.5rem;
-    border-radius: 4px;
+    padding: var(--space-02) var(--space-03);
+    border-radius: var(--radius-sm);
     border: 1px solid var(--hairline);
     background: var(--surface-1);
     color: var(--ink);
-    font-size: 0.85rem;
+    font-size: var(--font-14);
     font-weight: 500;
   }
   .tekrar-hint {
-    font-size: 0.75rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
   }
   .font-medium {
@@ -1091,7 +1091,7 @@
     align-items: center;
     justify-content: center;
     z-index: 1000;
-    padding: 1rem;
+    padding: var(--space-05);
     backdrop-filter: blur(2px);
   }
   .cat-modal-dialog {

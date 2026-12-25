@@ -14,7 +14,9 @@
   import { cardStatement, formatStatementSummary, type StatementPeriodInfo } from '../../lib/data/accounts'
   import { copyText } from '../../lib/clipboard'
   import { fmtCurrency, tryFmt, usd, monthLabel, monthShort, todayLocalIso } from '../../lib/format'
-  import { settings } from '../../lib/settings.svelte'
+  import { settings, levhaModu } from '../../lib/settings.svelte'
+  import Odemeler, { type Odeme } from '../../lib/v3/Odemeler.svelte'
+  import { yaklasanOdemeler } from '../../lib/v3/ozet'
   import BarChart from '../../lib/charts/BarChart.svelte'
   import Donut from '../../lib/charts/Donut.svelte'
   import EmptyState from '../../lib/ui/EmptyState.svelte'
@@ -74,7 +76,7 @@
   const upcomingInstalments = $derived(instalmentSchedule(rows, today, 3))
   const activeMonthGiderTry = $derived(catBreakdown.reduce((sum, c) => sum + c.toplam, 0))
 
-  const isV2 = $derived(Boolean((settings as any)?.uiMode === 'v2'))
+  const isV2 = $derived(Boolean(settings.uiMode !== 'classic'))
   const activeSummary = $derived(
     isCurrentMonth ? summary : monthSummary(rows, activeYear, activeMonthNum, today),
   )
@@ -313,10 +315,40 @@
       kopyaDurumu = ''
     }, 2500)
   }
+
+  // V3: ödenecek ekstreler ile 30 gün içindeki planlı ödemeler tek listede.
+  const odemeler = $derived.by<Odeme[]>(() => {
+    if (!levhaModu()) return []
+    const ekstreler: Odeme[] = []
+    for (const card of accounts.filter((a) => a.tur === 'KREDI_KARTI')) {
+      const e = cardStatement(rows, card, today).odenecekEkstre
+      if (e?.sonOdemeTarihi && e.kalan > 0.005) {
+        ekstreler.push({
+          key: `ekstre:${card.kod}`,
+          ad: card.ad,
+          alt: 'Kart ekstresinin tamamı',
+          tarih: e.sonOdemeTarihi,
+          tutar: fmtCurrency(e.kalan, card.paraBirimi),
+          href: `#/h/hesap/${encodeURIComponent(card.kod)}`,
+        })
+      }
+    }
+    const planli = yaklasanOdemeler(rows, today).map((r) => ({
+      key: r.id,
+      ad: r.aciklama || catName(r.kategori),
+      alt: `${catName(r.kategori)} · ${accounts.find((a) => a.kod === r.hesap)?.ad ?? r.hesap}`,
+      tarih: r.tarih,
+      tutar: fmtCurrency(r.tutar, r.paraBirimi),
+    }))
+    return [...ekstreler, ...planli]
+  })
 </script>
 
-<div class="ozet-container" class:v2-mode={(settings as any)?.uiMode === 'v2'}>
+<div class="ozet-container" class:v2-mode={settings.uiMode !== 'classic'}>
   <span class="sr-only" role="status">{kopyaDurumu}</span>
+  {#if levhaModu()}
+    <Odemeler {odemeler} {today} baslik="Sırada ne ödenecek" />
+  {/if}
   {#if showDimensionSelector}
     <div class="dimension-selector-row" data-testid="dimension-selector">
       <span class="selector-label">Kırılım:</span>
@@ -339,7 +371,7 @@
     </div>
   {/if}
 
-  {#if (settings as any)?.uiMode === 'v2' && hasRows}
+  {#if settings.uiMode !== 'classic' && hasRows}
     <div class="v2-ozet-top-deck">
       <!-- İnteraktif Ay Seçici Hap Şeridi -->
       <div class="v2-month-navigator">
@@ -933,30 +965,30 @@
 
 <style>
   .empty-banner {
-    padding: 1rem 0;
+    padding: var(--space-05) 0;
   }
   .ozet-container {
-    padding: 1rem 1.25rem;
+    padding: var(--space-05) var(--space-05);
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
+    gap: var(--space-05);
     max-width: 1000px;
     margin: 0 auto;
   }
   .dimension-selector-row {
     display: flex;
     align-items: center;
-    gap: 0.6rem;
+    gap: var(--space-03);
     justify-content: flex-end;
   }
   .selector-label {
-    font-size: 0.8rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
   }
   .seg {
     display: inline-flex;
     border: 1px solid var(--hairline);
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     overflow: hidden;
   }
   .seg button {
@@ -965,8 +997,8 @@
     background: var(--surface);
     color: var(--ink-soft);
     font: inherit;
-    font-size: 0.8rem;
-    padding: 0.25rem 0.65rem;
+    font-size: var(--font-12);
+    padding: var(--space-02) var(--space-04);
     cursor: pointer;
   }
   .seg button + button {
@@ -980,76 +1012,76 @@
   .dimension-groups {
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: var(--space-06);
   }
   .dimension-group-card {
     background: var(--surface);
     border: 1px solid var(--hairline);
-    border-radius: 8px;
-    padding: 1.25rem;
+    border-radius: var(--radius-md);
+    padding: var(--space-05);
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: var(--space-05);
   }
   .group-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     border-bottom: 1px solid var(--hairline);
-    padding-bottom: 0.6rem;
+    padding-bottom: var(--space-03);
   }
   .group-title {
     margin: 0;
-    font-size: 1.1rem;
+    font-size: var(--font-18);
     font-weight: 600;
     color: var(--ink);
   }
   .summary-card {
     background: var(--surface);
     border: 1px solid var(--hairline);
-    border-radius: 8px;
-    padding: 1.1rem 1.25rem;
+    border-radius: var(--radius-md);
+    padding: var(--space-05) var(--space-05);
   }
   .card-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 0.75rem;
+    margin-bottom: var(--space-04);
   }
   .card-header h2 {
-    font-size: 1.1rem;
+    font-size: var(--font-18);
     margin: 0;
     font-weight: 600;
   }
   .count-badge {
-    font-size: 0.8rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
     background: var(--surface-2);
-    padding: 0.2rem 0.6rem;
-    border-radius: 12px;
+    padding: var(--space-02) var(--space-03);
+    border-radius: var(--radius-md);
   }
   .summary-figures {
     display: flex;
-    gap: 2rem;
+    gap: var(--space-07);
     flex-wrap: wrap;
   }
   .figure-block {
     display: flex;
     flex-direction: column;
-    gap: 0.2rem;
+    gap: var(--space-02);
   }
   .figure-label {
-    font-size: 0.78rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
     text-transform: uppercase;
     letter-spacing: 0.04em;
   }
   .figure-value {
-    font-size: 1.6rem;
+    font-size: var(--font-24);
     font-weight: 700;
   }
   .figure-sub {
-    font-size: 0.9rem;
+    font-size: var(--font-14);
     color: var(--ink-soft);
   }
   .gain {
@@ -1059,15 +1091,15 @@
   .detail-row {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 1rem;
+    gap: var(--space-05);
   }
   .chart-card,
   .breakdown-card,
   .instalment-card {
     background: var(--surface);
     border: 1px solid var(--hairline);
-    border-radius: 8px;
-    padding: 1rem;
+    border-radius: var(--radius-md);
+    padding: var(--space-05);
     display: flex;
     flex-direction: column;
   }
@@ -1075,30 +1107,30 @@
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    margin-bottom: 0.5rem;
-    gap: 0.5rem;
+    margin-bottom: var(--space-03);
+    gap: var(--space-03);
     flex-wrap: wrap;
   }
   .chart-card-header .chart-title {
     margin: 0;
   }
   .chart-hint {
-    font-size: 0.72rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
     font-style: italic;
   }
   .breakdown-card {
     grid-column: 1 / -1;
-    gap: 1rem;
+    gap: var(--space-05);
   }
   .breakdown-card-header {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: var(--space-03);
     border-bottom: 1px solid var(--hairline);
-    padding-bottom: 0.5rem;
+    padding-bottom: var(--space-03);
   }
   .breakdown-card-header .chart-title {
     margin: 0;
@@ -1106,16 +1138,16 @@
   .breakdown-title-group {
     display: flex;
     align-items: center;
-    gap: 0.65rem;
+    gap: var(--space-04);
     flex-wrap: wrap;
   }
   .btn-reset-month {
     background: var(--surface-2);
     border: 1px solid var(--accent-defter, #c9a86a);
     color: var(--accent-defter, #c9a86a);
-    font-size: 0.72rem;
-    padding: 0.15rem 0.55rem;
-    border-radius: 12px;
+    font-size: var(--font-12);
+    padding: var(--space-01) var(--space-03);
+    border-radius: var(--radius-md);
     cursor: pointer;
     font-weight: 500;
     transition: all 0.15s ease;
@@ -1127,16 +1159,16 @@
     min-height: 120px;
   }
   .breakdown-hint {
-    font-size: 0.76rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
     font-style: italic;
   }
   .breakdown-split {
     display: flex;
-    gap: 1.5rem;
+    gap: var(--space-06);
     align-items: flex-start;
   }
-  @media (max-width: 768px) {
+  @media (max-width: 671px) {
     .breakdown-split {
       flex-direction: column;
     }
@@ -1145,27 +1177,27 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.85rem;
+    gap: var(--space-04);
     flex: 0 0 320px;
     max-width: 100%;
   }
   .cat-chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem;
+    gap: var(--space-03);
     justify-content: center;
     width: 100%;
   }
   .cat-chip {
     background: var(--surface-2);
     border: 1px solid var(--hairline);
-    border-radius: 6px;
-    padding: 0.3rem 0.55rem;
+    border-radius: var(--radius-sm);
+    padding: var(--space-02) var(--space-03);
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
-    font-size: 0.78rem;
+    gap: var(--space-02);
+    font-size: var(--font-12);
     color: var(--ink-soft);
     transition: all 0.15s ease;
   }
@@ -1180,12 +1212,12 @@
     font-weight: 600;
   }
   .chip-amount {
-    font-size: 0.76rem;
+    font-size: var(--font-12);
     font-weight: 600;
     color: var(--ink);
   }
   .chip-pct {
-    font-size: 0.7rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
   }
   .breakdown-right {
@@ -1193,11 +1225,11 @@
     min-width: 0;
     background: var(--surface-2);
     border: 1px solid var(--hairline);
-    border-radius: 6px;
-    padding: 0.85rem 1rem;
+    border-radius: var(--radius-sm);
+    padding: var(--space-04) var(--space-05);
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: var(--space-04);
   }
   .dimension-group-card .breakdown-right {
     background: var(--surface);
@@ -1207,27 +1239,27 @@
     justify-content: space-between;
     align-items: center;
     border-bottom: 1px solid var(--hairline);
-    padding-bottom: 0.5rem;
-    gap: 0.5rem;
+    padding-bottom: var(--space-03);
+    gap: var(--space-03);
     flex-wrap: wrap;
   }
   .detail-title-row {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--space-03);
   }
   .detail-cat-title {
     margin: 0;
-    font-size: 1rem;
+    font-size: var(--font-16);
     font-weight: 600;
     color: var(--ink);
   }
   .detail-count {
-    font-size: 0.74rem;
+    font-size: var(--font-12);
     background: var(--surface);
     color: var(--ink-soft);
-    padding: 0.15rem 0.45rem;
-    border-radius: 8px;
+    padding: var(--space-01) var(--space-03);
+    border-radius: var(--radius-md);
     border: 1px solid var(--hairline);
   }
   .dimension-group-card .detail-count {
@@ -1236,34 +1268,34 @@
   .detail-total-row {
     display: flex;
     align-items: center;
-    gap: 0.4rem;
+    gap: var(--space-03);
   }
   .detail-total-label {
-    font-size: 0.8rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
   }
   .detail-total-val {
-    font-size: 1.05rem;
+    font-size: var(--font-16);
     font-weight: 700;
     color: var(--ink);
   }
   .detail-tx-list {
     display: flex;
     flex-direction: column;
-    gap: 0.4rem;
+    gap: var(--space-03);
     max-height: 360px;
     overflow-y: auto;
-    padding-right: 0.2rem;
+    padding-right: var(--space-02);
   }
   .detail-tx-item {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 0.45rem 0.65rem;
+    padding: var(--space-03) var(--space-04);
     background: var(--surface);
     border: 1px solid var(--hairline);
-    border-radius: 5px;
-    gap: 0.75rem;
+    border-radius: var(--radius-sm);
+    gap: var(--space-04);
   }
   .dimension-group-card .detail-tx-item {
     background: var(--surface-2);
@@ -1271,19 +1303,20 @@
   .tx-item-left {
     display: flex;
     flex-direction: column;
-    gap: 0.15rem;
+    gap: var(--space-01);
     min-width: 0;
     overflow: hidden;
   }
   .tx-date-row {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 0.4rem;
-    font-size: 0.74rem;
+    gap: var(--space-03);
+    font-size: var(--font-12);
     color: var(--ink-soft);
   }
   .tx-desc {
-    font-size: 0.85rem;
+    font-size: var(--font-14);
     font-weight: 500;
     color: var(--ink);
     white-space: nowrap;
@@ -1291,19 +1324,19 @@
     text-overflow: ellipsis;
   }
   .tx-instalment-badge {
-    font-size: 0.68rem;
+    font-size: var(--font-12);
     color: var(--gold, #c9a86a);
     background: rgba(201, 168, 106, 0.15);
-    padding: 0.1rem 0.35rem;
-    border-radius: 4px;
+    padding: var(--space-01) var(--space-02);
+    border-radius: var(--radius-sm);
     border: 1px solid rgba(201, 168, 106, 0.3);
   }
   .tx-account-badge {
-    font-size: 0.68rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
     background: var(--surface-2);
-    padding: 0.08rem 0.35rem;
-    border-radius: 4px;
+    padding: var(--space-01) var(--space-02);
+    border-radius: var(--radius-sm);
     border: 1px solid var(--hairline);
   }
   .dimension-group-card .tx-account-badge {
@@ -1313,14 +1346,14 @@
     flex-shrink: 0;
   }
   .tx-amount {
-    font-size: 0.92rem;
+    font-size: var(--font-14);
     font-weight: 600;
     color: var(--ink);
   }
   .detail-empty {
-    padding: 2rem 1rem;
+    padding: var(--space-07) var(--space-05);
     text-align: center;
-    font-size: 0.85rem;
+    font-size: var(--font-14);
     color: var(--ink-soft);
     font-style: italic;
   }
@@ -1330,9 +1363,9 @@
     background: var(--surface-2);
   }
   .chart-title {
-    font-size: 0.9rem;
+    font-size: var(--font-14);
     font-weight: 600;
-    margin: 0 0 0.75rem 0;
+    margin: 0 0 var(--space-04) 0;
     color: var(--ink-soft);
   }
   .donut-wrap {
@@ -1349,21 +1382,21 @@
   .card-debt-alerts {
     background: var(--surface);
     border: 1px solid var(--hairline);
-    border-radius: 8px;
-    padding: 0.75rem 1rem;
+    border-radius: var(--radius-md);
+    padding: var(--space-04) var(--space-05);
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: var(--space-03);
   }
   .alerts-title {
-    font-size: 0.8rem;
+    font-size: var(--font-12);
     font-weight: 600;
     color: var(--ink-soft);
   }
   .debt-pills {
     display: flex;
     flex-direction: column;
-    gap: 0.4rem;
+    gap: var(--space-03);
   }
   .debt-pill {
     display: flex;
@@ -1371,9 +1404,9 @@
     align-items: center;
     background: var(--surface-2);
     border: 1px solid var(--hairline);
-    border-radius: 6px;
-    padding: 0.5rem 0.75rem;
-    gap: 0.5rem;
+    border-radius: var(--radius-sm);
+    padding: var(--space-03) var(--space-04);
+    gap: var(--space-03);
   }
   .debt-pill.due {
     border-color: rgba(220, 53, 69, 0.4);
@@ -1382,22 +1415,22 @@
   .pill-info {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--space-03);
     flex-wrap: wrap;
-    font-size: 0.82rem;
+    font-size: var(--font-14);
   }
   .pill-type {
-    font-size: 0.75rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
   }
   .pill-amount {
-    font-size: 0.92rem;
+    font-size: var(--font-14);
     font-weight: 600;
   }
   .pill-card-link {
     color: var(--ink);
     text-decoration: none;
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
   }
   .pill-card-link:hover {
     color: var(--accent-defter);
@@ -1411,18 +1444,18 @@
   .pill-right {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--space-03);
     flex-shrink: 0;
   }
   .btn-pill-copy {
     min-inline-size: 24px;
     min-block-size: 24px;
-    padding: 0.25rem 0.6rem;
-    font-size: 0.74rem;
+    padding: var(--space-02) var(--space-03);
+    font-size: var(--font-12);
     font-weight: 500;
     background: var(--surface);
     border: 1px solid var(--hairline);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     color: var(--ink);
     cursor: pointer;
     transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
@@ -1461,10 +1494,10 @@
   .v2-ozet-top-deck {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 1.25rem;
-    margin-bottom: 0.5rem;
+    gap: var(--space-05);
+    margin-bottom: var(--space-03);
   }
-  @media (max-width: 768px) {
+  @media (max-width: 671px) {
     .v2-ozet-top-deck {
       grid-template-columns: 1fr;
     }
@@ -1472,27 +1505,27 @@
   .v2-month-navigator {
     background: var(--surface, #12141a);
     border: 1px solid rgba(245, 158, 11, 0.25);
-    border-radius: 16px;
-    padding: 1.25rem;
+    border-radius: var(--radius-lg);
+    padding: var(--space-05);
     box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28);
     display: flex;
     flex-direction: column;
-    gap: 0.95rem;
+    gap: var(--space-05);
   }
   .v2-nav-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 0.75rem;
+    gap: var(--space-04);
     flex-wrap: wrap;
   }
   .v2-nav-title-group {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
+    gap: var(--space-02);
   }
   .v2-section-badge {
-    font-size: 0.75rem;
+    font-size: var(--font-12);
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.08em;
@@ -1500,7 +1533,7 @@
   }
   .v2-nav-title {
     margin: 0;
-    font-size: 1.2rem;
+    font-size: var(--font-20);
     font-weight: 800;
     color: var(--ink);
   }
@@ -1509,9 +1542,9 @@
     background: rgba(245, 158, 11, 0.15);
     border: 1px solid var(--gold, #f59e0b);
     color: var(--gold, #f59e0b);
-    padding: 0.35rem 0.8rem;
-    border-radius: 8px;
-    font-size: 0.82rem;
+    padding: var(--space-02) var(--space-04);
+    border-radius: var(--radius-md);
+    font-size: var(--font-14);
     font-weight: 700;
     cursor: pointer;
     transition: all 0.18s ease;
@@ -1523,7 +1556,7 @@
   .v2-month-pills-strip {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--space-03);
     flex-wrap: wrap;
   }
   .v2-month-pill {
@@ -1531,9 +1564,9 @@
     background: var(--surface-2, #181b22);
     border: 1px solid var(--hairline, rgba(255, 255, 255, 0.08));
     color: var(--ink-soft);
-    padding: 0.4rem 0.85rem;
-    border-radius: 9999px;
-    font-size: 0.88rem;
+    padding: var(--space-03) var(--space-04);
+    border-radius: var(--radius-full);
+    font-size: var(--font-14);
     font-weight: 600;
     cursor: pointer;
     transition: all 0.18s ease;
@@ -1554,31 +1587,31 @@
   .v2-savings-card {
     background: var(--surface, #12141a);
     border: 1px solid var(--hairline, rgba(255, 255, 255, 0.08));
-    border-radius: 16px;
-    padding: 1.25rem;
+    border-radius: var(--radius-lg);
+    padding: var(--space-05);
     box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 0.85rem;
+    gap: var(--space-04);
   }
   .v2-savings-head {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--space-03);
     flex-wrap: wrap;
   }
   .v2-savings-title {
-    font-size: 0.95rem;
+    font-size: var(--font-16);
     font-weight: 700;
     color: var(--ink);
   }
   .v2-savings-badge {
-    font-size: 0.88rem;
+    font-size: var(--font-14);
     font-weight: 700;
-    padding: 0.25rem 0.65rem;
-    border-radius: 8px;
+    padding: var(--space-02) var(--space-04);
+    border-radius: var(--radius-md);
     font-family: var(--font-num);
     background: rgba(255, 255, 255, 0.05);
   }
@@ -1596,41 +1629,41 @@
   .v2-cashflow-grid {
     display: grid;
     grid-template-columns: 1fr 1fr 1fr;
-    gap: 0.6rem;
-    padding: 0.4rem 0;
+    gap: var(--space-03);
+    padding: var(--space-03) 0;
   }
   .v2-cf-item {
     display: flex;
     flex-direction: column;
-    gap: 0.2rem;
+    gap: var(--space-02);
   }
   .v2-cf-label {
-    font-size: 0.75rem;
+    font-size: var(--font-12);
     text-transform: uppercase;
     color: var(--ink-soft);
     font-weight: 600;
     letter-spacing: 0.04em;
   }
   .v2-cf-val {
-    font-size: 1.15rem;
+    font-size: var(--font-18);
     font-weight: 700;
   }
   .v2-savings-bar-container {
     display: flex;
     flex-direction: column;
-    gap: 0.35rem;
+    gap: var(--space-02);
   }
   .v2-savings-bar-track {
     width: 100%;
     height: 8px;
     background: rgba(255, 255, 255, 0.08);
-    border-radius: 9999px;
+    border-radius: var(--radius-full);
     overflow: hidden;
   }
   .v2-savings-bar-fill {
     height: 100%;
     transition: width 0.35s ease;
-    border-radius: 9999px;
+    border-radius: var(--radius-full);
   }
   .v2-savings-bar-fill.gain {
     background: linear-gradient(90deg, #10b981, #f59e0b);
@@ -1639,7 +1672,7 @@
     background: linear-gradient(90deg, #ef4444, #dc2626);
   }
   .v2-savings-bar-hint {
-    font-size: 0.8rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
     font-style: italic;
   }
@@ -1647,16 +1680,16 @@
   /* .ozet-container.v2-mode specific overrides */
   .ozet-container.v2-mode {
     max-width: 1100px;
-    gap: 1.5rem;
-    padding: 1.5rem;
+    gap: var(--space-06);
+    padding: var(--space-06);
   }
   .ozet-container.v2-mode .summary-card,
   .ozet-container.v2-mode .chart-card,
   .ozet-container.v2-mode .breakdown-card,
   .ozet-container.v2-mode .dimension-group-card,
   .ozet-container.v2-mode .instalment-card {
-    border-radius: 16px;
-    padding: 1.5rem;
+    border-radius: var(--radius-lg);
+    padding: var(--space-06);
     background: var(--surface);
     border: 1px solid rgba(255, 255, 255, 0.08);
     box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
@@ -1671,58 +1704,77 @@
     box-shadow: 0 10px 32px rgba(0, 0, 0, 0.36);
   }
   .ozet-container.v2-mode .chart-title {
-    font-size: 1.25rem;
+    font-size: var(--font-20);
     font-weight: 800;
   }
   .ozet-container.v2-mode .card-header h2 {
-    font-size: 1.4rem;
+    font-size: var(--font-24);
     font-weight: 800;
   }
   .ozet-container.v2-mode .figure-label {
-    font-size: 0.88rem;
+    font-size: var(--font-14);
   }
   .ozet-container.v2-mode .figure-value {
-    font-size: 1.55rem;
+    font-size: var(--font-24);
     font-weight: 800;
   }
   .ozet-container.v2-mode .cat-chip {
-    padding: 0.65rem 0.95rem;
-    border-radius: 12px;
-    font-size: 0.95rem;
+    padding: var(--space-04) var(--space-05);
+    border-radius: var(--radius-md);
+    font-size: var(--font-16);
   }
   .ozet-container.v2-mode .chip-name {
-    font-size: 0.95rem;
+    font-size: var(--font-16);
     font-weight: 600;
   }
   .ozet-container.v2-mode .chip-amount {
-    font-size: 1.05rem;
+    font-size: var(--font-16);
     font-weight: 700;
   }
   .ozet-container.v2-mode .chip-pct {
-    font-size: 0.88rem;
+    font-size: var(--font-14);
   }
   .ozet-container.v2-mode .detail-cat-title {
-    font-size: 1.35rem;
+    font-size: var(--font-20);
     font-weight: 800;
   }
   .ozet-container.v2-mode .detail-total-val {
-    font-size: 1.35rem;
+    font-size: var(--font-20);
     font-weight: 800;
   }
   .ozet-container.v2-mode .detail-tx-item {
-    padding: 0.85rem 1rem;
-    border-radius: 10px;
-    font-size: 0.98rem;
+    padding: var(--space-04) var(--space-05);
+    border-radius: var(--radius-md);
+    font-size: var(--font-16);
   }
   .ozet-container.v2-mode .tx-desc {
-    font-size: 1rem;
+    font-size: var(--font-16);
     font-weight: 600;
   }
   .ozet-container.v2-mode .tx-amount {
-    font-size: 1.15rem;
+    font-size: var(--font-18);
     font-weight: 700;
   }
   .ozet-container.v2-mode .tx-date {
-    font-size: 0.88rem;
+    font-size: var(--font-14);
+  }
+  @media (max-width: 671px) {
+    .breakdown-split {
+      align-items: stretch;
+    }
+    .breakdown-left {
+      flex: none;
+    }
+  }
+  .tx-item-left > *,
+  .tx-date-row > * {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 1055px) {
+    .v2-ozet-top-deck {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 </style>

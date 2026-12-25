@@ -129,15 +129,15 @@
     display: inline-flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.35rem;
+    gap: var(--space-02);
   }
   .cap {
     height: 1.2rem;
     display: flex;
     align-items: baseline;
     justify-content: center;
-    gap: 0.5rem;
-    font-size: 0.8rem;
+    gap: var(--space-03);
+    font-size: var(--font-12);
     font-variant-numeric: tabular-nums;
   }
   .cap-val {

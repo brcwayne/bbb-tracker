@@ -12,8 +12,8 @@
   .section-header {
     display: flex;
     align-items: baseline;
-    gap: 0.55rem;
-    margin: 1.9rem 0 0.6rem;
+    gap: var(--space-03);
+    margin: var(--space-07) 0 var(--space-03);
   }
   .section-header .tick {
     align-self: center;
@@ -31,7 +31,7 @@
     color: var(--ink);
   }
   .section-header .note {
-    font-size: 0.8em;
+    font-size: max(var(--font-12), 0.8em);
     color: var(--ink-soft);
     text-transform: none;
     letter-spacing: 0;

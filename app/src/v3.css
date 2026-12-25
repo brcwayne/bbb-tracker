@@ -1,0 +1,736 @@
+/* V3 "Levha": V2'nin üstüne gelir (data-ui='v2' kalır).
+   Krem zemin, kare renk karoları, kart/gölge/yuvarlak köşe yok.
+   Renkler Sanzo Wada'nın kitabından; her sayfanın dörtlüsü lib/v3/levha.ts içinde,
+   --p1…--p4 olarak <html> üzerine yazılır. */
+html[data-ui='v2'][data-look='v3'] {
+  color-scheme: light;
+  --bg: #f5ecc2; /* Sulpher Yellow */
+  --surface: #f9f3d6; /* kremden açık: koyu yüzey bulanık, haki duruyordu */
+  --surface-2: #eee3b3;
+  --surface-hover: #e9dca6;
+  --ink: #111314;
+  --ink-soft: #3f4447;
+  --ink-num: #111314;
+  --hairline: #d5c78f;
+  --gain: #14603a;
+  --loss: #a80f2d;
+  --warn: #7a4900;
+  --gold: var(--vurgu, #1c4286);
+  --vurgu-yazi: #ffffff;
+  --accent-defter: var(--gold);
+  --row-hover: #eee3b3;
+  --card-radius: 0px;
+  --card-shadow: none;
+  --font-display: Futura, 'Avenir Next', 'Century Gothic', system-ui, sans-serif;
+  --font-num: var(--font-display);
+  --p1: #00978d;
+  --p1i: #111314;
+  --p2: #ffdd00;
+  --p2i: #111314;
+  --p3: #bb7125;
+  --p3i: #111314;
+  --p4: #1c4286;
+  --p4i: #ffffff;
+  --cat-1: var(--p1);
+  --cat-2: var(--p2);
+  --cat-3: var(--p3);
+  --cat-4: var(--p4);
+  --cat-5: #34454c;
+  --cat-6: #b6bfc1;
+  --cat-7: #a1a39a;
+  --cat-8: #111314;
+}
+/* Koyu zemin yalnız açıkça "Koyu" seçilince. */
+html[data-ui='v2'][data-look='v3'][data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #111314;
+  --surface: #1c1e20;
+  --surface-2: #27292c;
+  --surface-hover: #303337;
+  --ink: #ffffff;
+  --ink-soft: #b0b5b9;
+  --ink-num: #ffffff;
+  --hairline: #383c40;
+  --gain: #6ccb8f;
+  --loss: #ff8a8f;
+  --warn: #fcb315;
+  --gold: var(--vurgu-acik, #ffdd00);
+  --vurgu-yazi: #111314;
+  --row-hover: #1c1e20;
+}
+
+html[data-ui='v2'][data-look='v3'] body {
+  font-family: 'Avenir Next', Avenir, system-ui, sans-serif;
+}
+
+/* Kare ve düz. */
+html[data-look='v3'] :not(.spinner):not(.bead) {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+html[data-look='v3'] :focus-visible,
+html[data-look='v3'] :is(input, select, textarea):focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 1px;
+}
+
+/* ── Üst satır ve alt çubuk ────────────────────────────────────── */
+html[data-look='v3'] header.running {
+  gap: var(--space-03);
+  padding: var(--space-02) var(--space-04);
+  border-bottom: 0;
+}
+html[data-look='v3'] header.running .controls {
+  gap: var(--space-02);
+}
+html[data-look='v3'] header.running .controls > .stamp,
+html[data-look='v3'] header.running .controls > .badge {
+  display: none;
+}
+html[data-look='v3'] header.running :is(button, select, a) {
+  font-size: var(--font-12);
+  padding-block: var(--space-01);
+}
+html[data-look='v3'] header.running .seg button.on {
+  background: var(--ink);
+  color: var(--bg);
+}
+html[data-look='v3'] header.running strong {
+  font-family: var(--font-display);
+  font-size: var(--font-16);
+}
+html[data-look='v3'] .ratenote {
+  display: none;
+}
+@media (max-width: 671px) {
+  html[data-look='v3'] header.running .controls {
+    margin-left: 0;
+    width: 100%;
+  }
+}
+
+html[data-look='v3'] .tabs.v2-dock {
+  background: var(--bg);
+  border: 2px solid var(--ink);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html[data-look='v3'] .tabs.v2-dock .tab-icon {
+  display: none;
+}
+html[data-look='v3'] .tabs.v2-dock a:hover {
+  background: var(--surface);
+}
+html[data-look='v3'] .tabs.v2-dock a.active {
+  background: var(--ink);
+  color: var(--bg);
+}
+html[data-look='v3'] .tabs.v2-dock .quick-action-btn {
+  background: var(--gold);
+  color: var(--vurgu-yazi);
+}
+
+html[data-look='v3'] .uyari-seridi {
+  background: transparent;
+  border-bottom-color: var(--hairline);
+  padding-block: var(--space-01);
+}
+
+/* ── Ortak parçalar ────────────────────────────────────────────── */
+html[data-look='v3'] .v2-section-badge {
+  display: none;
+}
+html[data-look='v3'] :is(.portfoyler, .kurumlar, .pozisyonlar, .aylik, .banka, .temettu, .vergi, .ekle, .log, .page-container, .ozet-container) {
+  max-width: 64rem;
+  margin-inline: auto;
+}
+
+html[data-look='v3'] .section-header {
+  margin: var(--space-06) 0 var(--space-04);
+  border: 0;
+}
+html[data-look='v3'] .section-header .tick {
+  display: none;
+}
+html[data-look='v3'] .section-header h2,
+html[data-look='v3'] :is(.v2-bento-title, .v2-controls-title, .v2-heading, .chart-title, .section-title, .hesaplar-head h2) {
+  font-family: var(--font-display);
+  font-size: var(--font-20);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+
+/* Sayfa adı zaten üst satırda; levha sayfalarında ikinci kez yazılmaz. */
+html[data-look='v3'] :is(.portfoyler, .kurumlar, .pozisyonlar) > .section-header:first-child {
+  display: none;
+}
+
+/* Özet rakamlar: ilki renk karosu, gerisi üstü çizgili. */
+html[data-look='v3'] .kpi-band {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: var(--space-01);
+  padding: 0;
+  border: 0;
+}
+html[data-look='v3'] .kpi-band .kpi {
+  border: 0;
+  border-top: 3px solid var(--ink);
+  padding: var(--space-03) var(--space-02) var(--space-04);
+  background: transparent;
+}
+html[data-look='v3'] .kpi-band .kpi.lead {
+  grid-column: span 2;
+  border-top: 0;
+  padding: var(--space-04) var(--space-05);
+  background: var(--p1);
+}
+html[data-look='v3'] .kpi-band .kpi.lead :is(dt, dd, dd *) {
+  color: var(--p1i);
+}
+html[data-look='v3'] .kpi-band dt {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: var(--font-12);
+}
+html[data-look='v3'] .kpi-band dd {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+html[data-look='v3'] .kpi-band .kpi.lead dd {
+  font-size: var(--font-32);
+  line-height: 1.1;
+}
+
+/* Tablolar: başlığın altında kalın çizgi, ferah satır. */
+html[data-look='v3'] table thead th {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 700;
+  font-size: var(--font-12);
+  color: var(--ink);
+  background: transparent;
+  border-bottom: 3px solid var(--ink);
+}
+html[data-look='v3'] table tbody td {
+  padding-block: var(--space-03);
+  border-bottom: 1px solid var(--hairline);
+}
+html[data-look='v3'] table tbody tr:not(.detail-row):hover > td {
+  background: var(--row-hover);
+}
+html[data-look='v3'] table tbody td:first-child {
+  font-weight: 700;
+}
+html[data-look='v3'] :is(.dt-wrap, .table-container) {
+  border: 0;
+  background: transparent;
+}
+
+/* Kart yok: bölümler kalın bir üst çizgiyle ayrılır. */
+html[data-look='v3'] :is(.card, .panel, .box, .section-card, .v2-bento-card, .v2-pos-card, .v2-kurum-controls, .summary-card, .month-card, .instalment-card, .breakdown-card, .chart-card, .plan-card, .dimension-group-card, .group, .v2-ratio-bar-box, .v2-month-navigator, .person-actions-card, .broker-cash-box, .v2-net-worth-enhancement) {
+  background: transparent;
+  background-image: none;
+  border: 0;
+  border-top: 3px solid var(--ink);
+}
+html[data-look='v3'] .v2-bento-section {
+  background: transparent;
+  border: 0;
+  padding-inline: 0;
+}
+html[data-look='v3'] .kurum-nakit-banner {
+  background: transparent;
+  border: 0;
+  border-top: 3px solid var(--loss);
+}
+
+/* Süzgeç düğmeleri: kare, seçili olan siyah. */
+html[data-look='v3'] :is(.v2-pill, .v2-filter-pill, .v2-broker-pill, .v2-month-pill, .cat-chip) {
+  background: transparent;
+  border: 2px solid var(--hairline);
+  color: var(--ink);
+}
+html[data-look='v3'] :is(.v2-pill, .v2-filter-pill, .v2-broker-pill, .v2-month-pill, .cat-chip).active,
+html[data-look='v3'] :is(.pill-btn, .tab-btn).active:not(.alacak-tab):not(.borc-tab) {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+html[data-look='v3'] :is(.v2-pill, .v2-filter-pill, .v2-broker-pill, .v2-month-pill, .cat-chip).active * {
+  color: inherit;
+}
+
+/* Asıl eylem düğmeleri sayfanın en koyu rengi. */
+html[data-look='v3'] :is(.btn-primary, .btn-primary-sm, .btn-add, .btn-save, .head-btn.add) {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--vurgu-yazi);
+}
+html[data-look='v3'] :is(.btn-primary, .btn-primary-sm, .btn-add, .btn-save):hover:not(:disabled) {
+  filter: brightness(1.15);
+}
+html[data-look='v3'] :is(.alert-error, .error-banner) {
+  color: var(--loss);
+}
+html[data-look='v3'] .alert-info {
+  color: var(--ink);
+}
+html[data-look='v3'] .holding-badge.win {
+  color: var(--gain);
+}
+html[data-look='v3'] .holding-badge.loss {
+  color: var(--loss);
+}
+
+html[data-look='v3'] :is(.v2-progress-bg, .v2-progress-track, .v2-savings-bar-track, .progress-track) {
+  background: var(--surface-2);
+}
+html[data-look='v3'] :is(.v2-progress-fill, .v2-pay-bar, .progress-fill) {
+  background: var(--p1);
+}
+
+/* Küçük rakam ızgaraları. */
+html[data-look='v3'] dl.mini {
+  gap: var(--space-01);
+  border: 0;
+  background: transparent;
+}
+html[data-look='v3'] dl.mini > div {
+  background: transparent;
+  border: 0;
+  border-top: 3px solid var(--ink);
+  padding: var(--space-03) var(--space-02) var(--space-04);
+}
+html[data-look='v3'] dl.mini dd {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+/* Hesap toplamları ve özet kartı: büyük rakam, renk yalnız artı/eksi için. */
+html[data-look='v3'] :is(.page-container .band, .v2-savings-card) {
+  background: transparent !important;
+  border: 0 !important;
+  border-top: 3px solid var(--ink) !important;
+  border-bottom: 3px solid var(--ink) !important;
+  padding-inline: 0;
+}
+html[data-look='v3'] .page-container .band .band-row {
+  font-family: var(--font-display);
+  font-size: var(--font-24);
+  font-weight: 700;
+}
+
+html[data-look='v3'] :is(.num, .v2-cf-val, .figure-value, .tx-amount, .fig-val) {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+html[data-look='v3'] .v2-track-asset {
+  background: var(--gain);
+}
+html[data-look='v3'] .v2-track-debt {
+  background: var(--loss);
+}
+
+/* ── Sayfaya özel ──────────────────────────────────────────────── */
+
+/* Kayıt ekranı: her seçenek bir renk karosu. */
+html[data-look='v3'] .ekle .picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--space-01);
+}
+html[data-look='v3'] .ekle .picker button {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  min-height: 7.5rem;
+  border: 0;
+  background: var(--p1);
+  color: var(--p1i);
+  font-family: var(--font-display);
+  font-size: var(--font-20);
+  font-weight: 700;
+  text-align: left;
+  padding: var(--space-04) var(--space-04);
+  cursor: pointer;
+}
+html[data-look='v3'] .ekle .picker button:nth-child(4n + 2) {
+  background: var(--p2);
+  color: var(--p2i);
+}
+html[data-look='v3'] .ekle .picker button:nth-child(4n + 3) {
+  background: var(--p3);
+  color: var(--p3i);
+}
+html[data-look='v3'] .ekle .picker button:nth-child(4n + 4) {
+  background: var(--p4);
+  color: var(--p4i);
+}
+html[data-look='v3'] .ekle .picker button:hover {
+  filter: brightness(1.07);
+}
+html[data-look='v3'] .ekle .picker button small {
+  display: block;
+  font-family: 'Avenir Next', system-ui, sans-serif;
+  font-size: var(--font-12);
+  font-weight: 600;
+}
+html[data-look='v3'] .ekle .picker.manage-picker button:nth-child(n) {
+  min-height: 2.75rem;
+  border: 2px solid var(--hairline);
+  background: transparent;
+  color: var(--ink);
+  font-size: var(--font-14);
+  justify-content: center;
+}
+
+/* Kişi bakiyeleri: her kişi bir renk karosu. */
+html[data-look='v3'] .balances-grid {
+  gap: var(--space-01);
+}
+html[data-look='v3'] a.balance-card {
+  background: var(--p1);
+  border: 0;
+  color: var(--p1i);
+}
+html[data-look='v3'] a.balance-card:nth-child(4n + 2) {
+  background: var(--p2);
+  color: var(--p2i);
+}
+html[data-look='v3'] a.balance-card:nth-child(4n + 3) {
+  background: var(--p3);
+  color: var(--p3i);
+}
+html[data-look='v3'] a.balance-card:nth-child(4n + 4) {
+  background: var(--p4);
+  color: var(--p4i);
+}
+html[data-look='v3'] a.balance-card * {
+  color: inherit;
+}
+html[data-look='v3'] a.balance-card.pasif {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+html[data-look='v3'] a.balance-card .fig-val {
+  font-size: var(--font-24);
+  font-weight: 700;
+}
+html[data-look='v3'] div.balance-card {
+  background: transparent;
+  border: 0;
+  border-top: 3px solid var(--ink);
+}
+
+/* Hesap ve kişi ayrıntısı: başlık tek renk karosu. */
+html[data-look='v3'] :is(.hesap-head, .header-card) {
+  background: var(--p1);
+  border: 0;
+  color: var(--p1i);
+  padding: var(--space-05);
+}
+html[data-look='v3'] :is(.hesap-head, .header-card) *:not(button, input, select) {
+  color: inherit !important; /* renkli zeminde soluk/gri yazı okunmuyor */
+  opacity: 1;
+}
+html[data-look='v3'] :is(.hesap-head, .header-card) :is(button, input, select) {
+  background: var(--bg);
+  color: var(--ink);
+  border-color: transparent;
+}
+
+html[data-look='v3'] .pozisyonlar .kpi-band .kpi.lead {
+  grid-column: auto;
+}
+/* Pozisyonlar: sınıf zaten haplardan seçiliyor. */
+html[data-look='v3'] .pozisyonlar .flt-class {
+  display: none;
+}
+html[data-look='v3'] .vergi dl.mini {
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+}
+
+/* ── Sayfaların V3 parçaları ───────────────────────────────────── */
+html[data-look='v3'] .v3-ara {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0 0 var(--space-04);
+  padding: var(--space-03) var(--space-04);
+  border: 2px solid var(--ink);
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+}
+html[data-look='v3'] details.v3-ek {
+  margin-top: var(--space-05);
+}
+html[data-look='v3'] details.v3-ek > summary {
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-weight: 700;
+  padding: var(--space-03) 0;
+}
+html[data-look='v3'] .v3-ara-satir {
+  color: var(--ink-soft);
+  margin: 0 0 var(--space-05);
+}
+html[data-look='v3'] .v3-ara-satir b {
+  color: var(--ink);
+}
+html[data-look='v3'] .v3-hap {
+  border: 2px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--font-14);
+  font-weight: 700;
+  padding: var(--space-02) var(--space-05);
+  margin-bottom: var(--space-04);
+  cursor: pointer;
+}
+html[data-look='v3'] .v3-alt-baslik {
+  margin: var(--space-06) 0 var(--space-03);
+  font-family: var(--font-display);
+  font-size: var(--font-16);
+}
+
+/* Log: ay başlıkları kalın çizgi, al/sat renk karosu. */
+html[data-look='v3'] .log tr.ay-satiri td {
+  background: var(--bg);
+  padding: var(--space-06) var(--space-03) var(--space-03);
+  border-bottom: 3px solid var(--ink);
+  font-weight: 400;
+}
+html[data-look='v3'] .log tr.ay-satiri td strong {
+  font-family: var(--font-display);
+  font-size: var(--font-20);
+}
+html[data-look='v3'] .log tr.ay-satiri td span {
+  margin-left: var(--space-04);
+  color: var(--ink-soft);
+}
+html[data-look='v3'] .log tr.ay-satiri td span.gain {
+  color: var(--gain);
+}
+html[data-look='v3'] .log tr.ay-satiri td span.loss {
+  color: var(--loss);
+}
+html[data-look='v3'] .log tbody tr:not(.ay-satiri) td:is(.pos, .neg):nth-child(2) {
+  font-weight: 700;
+  text-align: center;
+  background: var(--p1);
+  color: var(--p1i);
+  border-bottom: 2px solid var(--bg);
+}
+html[data-look='v3'] .log tbody tr:not(.ay-satiri) td.neg:nth-child(2) {
+  background: var(--p2);
+  color: var(--p2i);
+}
+html[data-look='v3'] .log table :is(th, td) {
+  padding-inline: var(--space-02);
+}
+
+/* Başlık ile düğmeler dar ekranda alt alta iner, düğme yazısı bölünmez. */
+html[data-look='v3'] .tekrarlar-container .header-row {
+  flex-wrap: wrap;
+  gap: var(--space-03);
+}
+html[data-look='v3'] .tekrarlar-container .header-actions button {
+  white-space: nowrap;
+}
+
+/* Harcamalar'da seçili ayın toplamı hemen üstte yazıyor; grafikte yalnız ekran okuyucuya kalır. */
+html[data-look='v3'] .page-container .v3-sutunlar figcaption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* V2'den kalan turuncu görünüm seçicisi beyaz zeminde okunmuyordu. */
+html[data-look='v3'] .pozisyonlar .v2-layout-toggle {
+  background: transparent;
+  padding: 0;
+  gap: 0;
+}
+html[data-look='v3'] .pozisyonlar .v2-layout-toggle button.v2-toggle-btn {
+  background: var(--surface);
+  color: var(--ink);
+  border: 0;
+}
+html[data-look='v3'] .pozisyonlar .v2-layout-toggle button.v2-toggle-btn.active {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+/* V2 koyu zemine göre boyanmış parçalar: kart görünümü ve nakit etiketleri. */
+html[data-look='v3'] .pozisyonlar .v2-pos-card :is(.v2-card-symbol, .v2-c-val, .v2-c-val.strong, .v2-card-levels) {
+  color: var(--ink);
+}
+html[data-look='v3'] .pozisyonlar .v2-pos-card :is(.v2-card-meta, .v2-card-meta span, .v2-sep, .v2-c-lbl, .v2-pay-label-row, .v2-pay-label-row span, .v2-card-kz-dash) {
+  color: var(--ink-soft);
+}
+html[data-look='v3'] .pozisyonlar .v2-pos-card :is(.v2-class-tag, .v2-card-metrics, .v2-card-levels, .v2-card-expand-btn, .v2-pay-track) {
+  background: var(--surface);
+  border: 0;
+}
+html[data-look='v3'] .pozisyonlar .v2-pos-card :is(.v2-class-tag, .v2-card-expand-btn) {
+  color: var(--ink);
+}
+html[data-look='v3'] .pozisyonlar .v2-pos-card .v2-pay-bar {
+  background: var(--vurgu);
+}
+html[data-look='v3'] .pozisyonlar .v2-pos-card .v2-card-kz-badge.pos {
+  background: transparent;
+  border: 0;
+  color: var(--gain);
+}
+html[data-look='v3'] .pozisyonlar .v2-pos-card .v2-card-kz-badge.neg {
+  background: transparent;
+  border: 0;
+  color: var(--loss);
+}
+html[data-look='v3'] :is(.cash-badge, .cash-tl, .cash-usd, .cash-sep, .cash-zero) {
+  background: var(--surface);
+  border-color: transparent;
+  color: var(--ink);
+}
+html[data-look='v3'] :is(.cash-badge.neg, .cash-badge .neg) {
+  color: var(--loss);
+}
+/* Duraklatılan kural soluk değil, gri yazıyla ayrılır. */
+html[data-look='v3'] .tekrarlar-container .rule-row.pasif {
+  opacity: 1;
+}
+html[data-look='v3'] .tekrarlar-container .rule-row.pasif * {
+  color: var(--ink-soft);
+}
+
+/* Hızlı kayıt panelindeki "Obsidyen V2" etiketi bu görünümde yanlış bilgi verirdi. */
+html[data-look='v3'] .drawer-panel .v2-tag {
+  display: none;
+}
+
+/* Formların beklediği renk adları. Tanımsız kalırsa koyu temanın açık rengine
+   düşüyorlar ve yazı beyaz zeminde kayboluyordu. */
+html[data-look='v3'] {
+  --text: var(--ink);
+  --muted: var(--ink-soft);
+  --border: var(--hairline);
+  --primary: var(--vurgu, #1c4286);
+  --surface-1: var(--bg);
+  --surface-raised: var(--surface);
+  --surface-subtle: var(--surface);
+}
+
+/* İleri tarihli harcama soluk değil, gri yazıyla ayrılır. */
+html[data-look='v3'] .page-container tr.planned-row {
+  opacity: 1;
+}
+html[data-look='v3'] .page-container tr.planned-row td,
+html[data-look='v3'] .page-container tr.planned-row td .num {
+  color: var(--ink-soft);
+}
+/* Borç formundaki seçili tür ve notu beyaz zeminde okunsun. */
+html[data-look='v3'] .form-card .btn-toggle.alacak.active .toggle-text strong {
+  color: var(--gain);
+}
+html[data-look='v3'] .form-card .btn-toggle.borc.active .toggle-text strong {
+  color: var(--loss);
+}
+html[data-look='v3'] .form-card .muted-note {
+  color: var(--ink-soft);
+}
+
+/* Telefonda kart rakamları yan yana sığmıyor, iki sütuna iner. */
+@media (max-width: 671px) {
+  html[data-look='v3'] .pozisyonlar .v2-card-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: var(--space-04);
+  }
+}
+
+/* Dar ekranda sayfa yana taşmasın: geniş parçalar kendi içinde kayar ya da sarar. */
+html[data-look='v3'] .portfoyler .tbl-wrap {
+  overflow-x: auto;
+}
+html[data-look='v3'] .kurumlar :is(.panel-title-area, .broker-cash-box) {
+  flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
+}
+@media (max-width: 671px) {
+  html[data-look='v3'] .pozisyonlar .hist-col {
+    min-width: 0;
+  }
+}
+
+/* Telefonda toplamlar yan çevrilir: satırlar Varlıklar/Borçlar/Toplam, sütunlar para birimi. */
+@media (max-width: 671px) {
+  html[data-look='v3'] .page-container .band {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(3, auto);
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-03) var(--space-03);
+  }
+  html[data-look='v3'] .page-container .band .band-head > span {
+    font-size: var(--font-12);
+    letter-spacing: 0;
+  }
+  html[data-look='v3'] .page-container .band :is(.band-head, .band-row) {
+    display: contents;
+  }
+  html[data-look='v3'] .page-container .band .band-row > span {
+    font-family: var(--font-display);
+    font-size: var(--font-14);
+    font-weight: 700;
+    text-align: right;
+    white-space: nowrap;
+  }
+}
+
+/* Krem zeminde soluk kalan küçük yazılar. */
+html[data-look='v3'] .hist-bar.win {
+  background: var(--gain);
+}
+html[data-look='v3'] .hist-bar.loss {
+  background: var(--loss);
+}
+html[data-look='v3'] .hist-bar-count {
+  color: var(--bg);
+}
+html[data-look='v3'] .kz-pct {
+  opacity: 1;
+}
+/* Eksi işareti tutardan kopup üst satırda kalmasın. */
+html[data-look='v3'] .hesap-head .bakiye {
+  white-space: nowrap;
+}
+/* Seçili okuma boyutu, öbür seçili düğmeler gibi (koyu temada soluk kalıyordu). */
+html[data-look='v3'] header.running .scale-btn.active {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+/* Dar karoda ad yarım harfle kesilmez, üç noktayla biter. */
+html[data-look='v3'] .v3-plaka .karo b {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Tablette üç sütunlu toplamlar: eksi işareti tutardan kopmasın. */
+@media (min-width: 672px) and (max-width: 1055px) {
+  html[data-look='v3'] .page-container .band .band-row > span {
+    font-size: var(--font-20);
+    white-space: nowrap;
+  }
+}

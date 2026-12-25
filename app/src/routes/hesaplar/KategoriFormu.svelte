@@ -169,11 +169,11 @@
   .kategori-formu-container {
     background: var(--surface, #161b22);
     border: 1px solid var(--hairline, #30363d);
-    border-radius: 8px;
-    padding: 1.25rem;
+    border-radius: var(--radius-md);
+    padding: var(--space-05);
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: var(--space-05);
     max-width: 440px;
     width: 100%;
   }
@@ -186,7 +186,7 @@
 
   .form-header h3 {
     margin: 0;
-    font-size: 1.1rem;
+    font-size: var(--font-18);
     font-weight: 600;
   }
 
@@ -194,10 +194,10 @@
     background: transparent;
     border: none;
     color: var(--muted, #8b949e);
-    font-size: 1.25rem;
+    font-size: var(--font-20);
     cursor: pointer;
-    padding: 0.2rem 0.5rem;
-    border-radius: 4px;
+    padding: var(--space-02) var(--space-03);
+    border-radius: var(--radius-sm);
   }
   .btn-ghost:hover {
     color: var(--text, #e6edf3);
@@ -208,26 +208,26 @@
     background: rgba(248, 81, 73, 0.15);
     border: 1px solid rgba(248, 81, 73, 0.4);
     color: #f85149;
-    padding: 0.6rem 0.8rem;
-    border-radius: 6px;
-    font-size: 0.85rem;
+    padding: var(--space-03) var(--space-04);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-14);
   }
 
   form {
     display: flex;
     flex-direction: column;
-    gap: 0.9rem;
+    gap: var(--space-05);
   }
 
   .row {
     display: flex;
-    gap: 0.75rem;
+    gap: var(--space-04);
   }
 
   .field {
     display: flex;
     flex-direction: column;
-    gap: 0.35rem;
+    gap: var(--space-02);
     flex: 1;
   }
 
@@ -235,7 +235,7 @@
   .flex-2 { flex: 2; }
 
   label {
-    font-size: 0.8rem;
+    font-size: var(--font-12);
     color: var(--muted, #8b949e);
   }
 
@@ -246,7 +246,7 @@
   }
 
   .hint {
-    font-size: 0.75rem;
+    font-size: var(--font-12);
     color: var(--muted, #8b949e);
   }
 
@@ -254,9 +254,9 @@
     background: var(--bg, #0d1117);
     border: 1px solid var(--hairline, #30363d);
     color: var(--text, #e6edf3);
-    padding: 0.5rem 0.65rem;
-    border-radius: 6px;
-    font-size: 0.9rem;
+    padding: var(--space-03) var(--space-04);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-14);
     box-sizing: border-box;
     width: 100%;
   }
@@ -269,16 +269,16 @@
   .actions {
     display: flex;
     justify-content: flex-end;
-    gap: 0.75rem;
-    margin-top: 0.5rem;
+    gap: var(--space-04);
+    margin-top: var(--space-03);
   }
 
   .btn-primary {
     background: var(--primary, #1f6feb);
     color: #fff;
     border: none;
-    padding: 0.5rem 1rem;
-    border-radius: 6px;
+    padding: var(--space-03) var(--space-05);
+    border-radius: var(--radius-sm);
     font-weight: 500;
     cursor: pointer;
   }
@@ -294,8 +294,8 @@
     background: transparent;
     border: 1px solid var(--hairline, #30363d);
     color: var(--text, #e6edf3);
-    padding: 0.5rem 1rem;
-    border-radius: 6px;
+    padding: var(--space-03) var(--space-05);
+    border-radius: var(--radius-sm);
     cursor: pointer;
   }
   .btn-secondary:hover:not(:disabled) {

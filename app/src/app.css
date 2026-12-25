@@ -117,11 +117,11 @@
 .local-warn {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
-  padding: 0.15rem 0.5rem;
-  font-size: 0.8125rem;
+  gap: var(--space-02);
+  padding: var(--space-01) var(--space-03);
+  font-size: var(--font-12);
   font-weight: 500;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   background: rgba(229, 154, 56, 0.12);
   color: var(--warn, #e59a38);
   border: 1px solid rgba(229, 154, 56, 0.35);
@@ -134,7 +134,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font: 15px/1.55 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font: var(--font-14)/1.55 system-ui, -apple-system, 'Segoe UI', sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 .num {
@@ -195,9 +195,9 @@ html[data-ui='v2'][data-theme='light'] {
 }
 
 html[data-ui='v2'] body {
-  font-size: 1rem;
+  font-size: var(--font-16);
   line-height: 1.6;
-  padding-bottom: 6.5rem;
+  padding-bottom: var(--nav-clearance);
   background: var(--bg);
   color: var(--ink);
 }
@@ -205,12 +205,12 @@ html[data-ui='v2'] body {
 /* V2 Table legibility */
 html[data-ui='v2'] table th,
 html[data-ui='v2'] table td {
-  padding: 0.75rem 0.9rem;
-  font-size: 0.95rem;
+  padding: var(--space-04) var(--space-05);
+  font-size: var(--font-16);
 }
 
 html[data-ui='v2'] thead th {
-  font-size: 0.88rem;
+  font-size: var(--font-14);
   letter-spacing: 0.03em;
 }
 
@@ -222,19 +222,19 @@ html[data-ui='v2'] .badge,
 html[data-ui='v2'] .helper,
 html[data-ui='v2'] .sec-sub,
 html[data-ui='v2'] .card-sub {
-  font-size: 0.85rem;
+  font-size: var(--font-14);
 }
 
 /* Form controls & buttons in V2 */
 html[data-ui='v2'] input,
 html[data-ui='v2'] select,
 html[data-ui='v2'] textarea {
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   border-color: var(--hairline);
   background: var(--surface-2);
   color: var(--ink);
-  padding: 0.45rem 0.7rem;
-  font-size: 0.95rem;
+  padding: var(--space-03) var(--space-04);
+  font-size: var(--font-16);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 

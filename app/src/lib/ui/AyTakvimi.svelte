@@ -188,24 +188,24 @@
   .takvim {
     background: var(--surface);
     border: 1px solid var(--hairline);
-    border-radius: 8px;
-    padding: 0.85rem 1rem 1rem;
+    border-radius: var(--radius-md);
+    padding: var(--space-04) var(--space-05) var(--space-05);
   }
 
   .ay-bar {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 0.75rem;
+    margin-bottom: var(--space-04);
   }
   .ay-nav {
     background: transparent;
     border: 1px solid var(--hairline);
     color: var(--ink);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     width: 32px;
     height: 32px;
-    font-size: 1.2rem;
+    font-size: var(--font-20);
     line-height: 1;
     display: flex;
     align-items: center;
@@ -220,11 +220,11 @@
     background: transparent;
     border: 0;
     color: var(--ink);
-    font-size: 0.95rem;
+    font-size: var(--font-16);
     font-weight: 600;
     cursor: pointer;
-    padding: 0.35rem 0.65rem;
-    border-radius: 6px;
+    padding: var(--space-02) var(--space-04);
+    border-radius: var(--radius-sm);
     transition: background 0.15s ease;
   }
   .ay-adi:hover {
@@ -234,17 +234,17 @@
   .grid {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
-    gap: 3px;
+    gap: var(--space-01);
   }
 
   .weekday {
     text-align: center;
-    font-size: 0.72rem;
+    font-size: var(--font-12);
     font-weight: 600;
     color: var(--ink-soft);
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    padding: 0.3rem 0 0.5rem;
+    padding: var(--space-02) 0 var(--space-03);
   }
 
   .hucre-sarma {
@@ -263,8 +263,8 @@
     align-items: center;
     justify-content: flex-start;
     min-height: 44px;
-    padding: 0.25rem 0.1rem;
-    border-radius: 6px;
+    padding: var(--space-02) var(--space-01);
+    border-radius: var(--radius-sm);
     border: 1px solid transparent;
     background: transparent;
     color: var(--ink);
@@ -294,17 +294,17 @@
   }
 
   .gun-no {
-    font-size: 0.76rem;
+    font-size: var(--font-12);
     font-family: var(--font-num);
     font-weight: 500;
     line-height: 1;
-    margin-bottom: 2px;
+    margin-bottom: var(--space-01);
   }
 
   .tutar {
     font-family: var(--font-num);
     font-variant-numeric: tabular-nums;
-    font-size: 0.64rem;
+    font-size: var(--font-12);
     font-weight: 600;
     line-height: 1.15;
     white-space: nowrap;
@@ -333,7 +333,7 @@
     background: var(--accent-defter);
     color: #fff;
     border: 0;
-    font-size: 0.75rem;
+    font-size: var(--font-12);
     font-weight: bold;
     line-height: 1;
     display: flex;

@@ -5,7 +5,7 @@
   import type { Writable } from 'svelte/store'
   import { onMount } from 'svelte'
   import { pct, lot, dateShort, DASH } from '../lib/format'
-  import { money, settings } from '../lib/settings.svelte'
+  import { money, settings, levhaModu } from '../lib/settings.svelte'
   import { prices } from '../lib/prices.svelte'
   import { unrealizedByKod } from '../lib/data/unrealized'
   import { buildLedger, dayDiff } from '../lib/data/ledger'
@@ -16,6 +16,7 @@
   import DataTable from '../lib/ui/DataTable.svelte'
   import EmptyState from '../lib/ui/EmptyState.svelte'
   import LevelEditor from './LevelEditor.svelte'
+  import Karne from '../lib/v3/Karne.svelte'
 
   // RULING P1-3 annotation form; props optional, guarded in the template.
   // RULING P1-10: the prop name `derived` collides with the `$derived` rune, so
@@ -235,6 +236,7 @@
 
     const s = d.stats
     return {
+      stats: s,
       statItems: [
         { label: 'Win:Loss', value: `${s.win}:${s.loss}` },
         { label: 'Kazanma Oranı', value: pct(s.kazanmaOrani) },
@@ -568,12 +570,16 @@
 
 {#if dataset && derived}
   {@const vm = buildView(dataset, derived)}
-  {@const isV2 = (settings as any)?.uiMode === 'v2'}
+  {@const isV2 = settings.uiMode !== 'classic'}
   {@const openFiltered = applyFilters(vm.openRows, fClass, fPortfoy, fHesap, qSearch)}
   <section class="pozisyonlar" class:v2-mode={isV2}>
     <SectionHeader title="Pozisyonlar" />
 
-    <KpiBand items={vm.statItems} />
+    {#if levhaModu()}
+      <Karne stats={vm.stats} />
+    {:else}
+      <KpiBand items={vm.statItems} />
+    {/if}
 
     <SectionHeader title="Açık pozisyonlar" note={`${openFiltered.length} kayıt`} />
 
@@ -634,7 +640,7 @@
           bind:value={qSearch}
         />
       </div>
-      <div class="flt">
+      <div class="flt flt-class">
         <label for="flt-class">Sınıf</label>
         <select id="flt-class" bind:value={fClass}>
           <option value="">(hepsi)</option>
@@ -660,7 +666,9 @@
     <!-- Açık Pozisyonlar Tablo Görünümü (Mevcut test uyumluluğu için DOM'da korunur) -->
     <div data-testid="open-table" style:display={isV2 && viewLayout === 'cards' ? 'none' : 'block'}>
       <DataTable
-        columns={openColumns}
+        columns={levhaModu() && openFiltered.every((r) => r.guncelFiyat == null)
+          ? openColumns.filter((c) => !['guncelFiyat', 'gerceklesmemisKz', 'gerceklesmemisPct'].includes(c.key))
+          : openColumns}
         rows={openFiltered}
         initialSort={{ key: 'toplamMaliyetUsd', dir: 'desc' }}
         detail={rowTxns}
@@ -859,37 +867,37 @@
 
 <style>
   .pozisyonlar {
-    padding: 1.25rem 1.25rem 2rem;
+    padding: var(--space-05) var(--space-05) var(--space-07);
     max-width: min(1240px, 96vw);
     margin: 0 auto;
   }
   .filters {
     display: flex;
     flex-wrap: wrap;
-    gap: 1rem;
-    margin: 0.5rem 0 0.75rem;
+    gap: var(--space-05);
+    margin: var(--space-03) 0 var(--space-04);
   }
   .flt {
     display: flex;
     flex-direction: column;
-    gap: 0.2rem;
-    font-size: 0.8125rem;
+    gap: var(--space-02);
+    font-size: var(--font-12);
   }
   .flt label {
     color: var(--ink-soft);
     letter-spacing: 0.02em;
   }
   .flt select {
-    padding: 0.3rem 0.5rem;
+    padding: var(--space-02) var(--space-03);
     border: 1px solid var(--hairline);
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     background: var(--surface);
     color: var(--ink);
     font: inherit;
   }
   .notes {
-    margin-top: 1.25rem;
-    font-size: 0.8125rem;
+    margin-top: var(--space-05);
+    font-size: var(--font-12);
     color: var(--ink-soft);
   }
   .notes .approx {
@@ -897,35 +905,35 @@
   }
 
   .rowdetail {
-    padding: 0.6rem 0.9rem 0.9rem;
+    padding: var(--space-03) var(--space-05) var(--space-05);
   }
   .summary-strip {
     background: var(--surface-2, rgba(255, 255, 255, 0.03));
     border: 1px solid var(--hairline);
-    border-radius: 6px;
-    padding: 0.6rem 0.85rem;
-    margin-bottom: 0.75rem;
+    border-radius: var(--radius-sm);
+    padding: var(--space-03) var(--space-04);
+    margin-bottom: var(--space-04);
     display: flex;
     flex-direction: column;
-    gap: 0.35rem;
-    font-size: 0.875rem;
+    gap: var(--space-02);
+    font-size: var(--font-14);
   }
   .strip-line1 {
     font-weight: 600;
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--space-03);
   }
   .strip-line2 {
     color: var(--ink-soft);
-    font-size: 0.8125rem;
+    font-size: var(--font-12);
   }
   .sales-block {
-    margin: 0.75rem 0;
+    margin: var(--space-04) 0;
   }
   .sales-title {
-    margin: 0 0 0.4rem;
-    font-size: 0.8125rem;
+    margin: 0 0 var(--space-03);
+    font-size: var(--font-12);
     font-weight: 600;
     color: var(--ink-soft);
     text-transform: uppercase;
@@ -933,47 +941,47 @@
   }
   .badge-kapandi {
     display: inline-block;
-    padding: 0.1rem 0.4rem;
+    padding: var(--space-01) var(--space-03);
     background: rgba(239, 68, 68, 0.15);
     color: var(--loss);
     border: 1px solid rgba(239, 68, 68, 0.35);
-    border-radius: 4px;
-    font-size: 0.8125rem;
+    border-radius: var(--radius-sm);
+    font-size: var(--font-12);
     font-weight: 700;
     letter-spacing: 0.03em;
   }
   .badge-warn {
     display: inline-flex;
     align-items: center;
-    gap: 0.2rem;
-    padding: 0.1rem 0.4rem;
+    gap: var(--space-02);
+    padding: var(--space-01) var(--space-03);
     background: rgba(234, 179, 8, 0.15);
     color: var(--gold);
     border: 1px solid rgba(234, 179, 8, 0.35);
-    border-radius: 4px;
-    font-size: 0.8125rem;
+    border-radius: var(--radius-sm);
+    font-size: var(--font-12);
     font-weight: 600;
-    margin-left: 0.35rem;
+    margin-left: var(--space-02);
     vertical-align: middle;
   }
   .rd-sum {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem 1.25rem;
-    font-size: 0.8125rem;
+    gap: var(--space-02) var(--space-05);
+    font-size: var(--font-12);
     color: var(--ink-soft);
     letter-spacing: 0.02em;
-    margin: 0.4rem 0 0.5rem;
+    margin: var(--space-03) 0 var(--space-03);
   }
   .all-txns {
-    margin-top: 0.75rem;
+    margin-top: var(--space-04);
   }
   .all-txns-summary {
     cursor: pointer;
-    font-size: 0.8125rem;
+    font-size: var(--font-12);
     font-weight: 600;
     color: var(--ink-soft);
-    padding: 0.2rem 0;
+    padding: var(--space-02) 0;
     user-select: none;
   }
   .all-txns-summary:hover {
@@ -982,17 +990,17 @@
   .subtable {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.8125rem;
+    font-size: var(--font-12);
   }
   .subtable th {
     text-align: left;
     font-weight: 600;
     color: var(--ink-soft);
-    padding: 0.25rem 0.5rem;
+    padding: var(--space-02) var(--space-03);
     border-bottom: 1px solid var(--hairline);
   }
   .subtable td {
-    padding: 0.25rem 0.5rem;
+    padding: var(--space-02) var(--space-03);
     border-bottom: 1px solid var(--hairline);
     color: var(--ink);
   }
@@ -1023,7 +1031,7 @@
     white-space: nowrap;
   }
   .muted {
-    font-size: 0.8125rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
     margin: 0;
   }
@@ -1031,17 +1039,17 @@
   .holding-panel {
     background: var(--surface);
     border: 1px solid var(--hairline);
-    border-radius: 8px;
-    padding: 1rem 1.25rem 1.25rem;
-    margin: 1.75rem 0 1.5rem;
+    border-radius: var(--radius-md);
+    padding: var(--space-05) var(--space-05) var(--space-05);
+    margin: var(--space-06) 0 var(--space-06);
   }
   .holding-summary {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 0.75rem;
-    margin: 0.75rem 0 1rem;
+    gap: var(--space-04);
+    margin: var(--space-04) 0 var(--space-05);
   }
-  @media (min-width: 640px) {
+  @media (min-width: 672px) {
     .holding-summary {
       grid-template-columns: 1fr 1fr;
     }
@@ -1049,18 +1057,18 @@
   .holding-kpi {
     background: var(--bg);
     border: 1px solid var(--hairline);
-    border-radius: 6px;
-    padding: 0.75rem 1rem;
+    border-radius: var(--radius-sm);
+    padding: var(--space-04) var(--space-05);
     display: flex;
     flex-direction: column;
-    gap: 0.4rem;
+    gap: var(--space-03);
   }
   .holding-badge {
-    font-size: 0.8125rem;
+    font-size: var(--font-12);
     font-weight: 600;
     align-self: flex-start;
-    padding: 0.1rem 0.4rem;
-    border-radius: 3px;
+    padding: var(--space-01) var(--space-03);
+    border-radius: var(--radius-sm);
   }
   .holding-badge.win {
     background: rgba(46, 160, 67, 0.15);
@@ -1071,45 +1079,45 @@
     color: #da3633;
   }
   .holding-nums {
-    font-size: 0.875rem;
+    font-size: var(--font-14);
     display: flex;
     align-items: baseline;
-    gap: 0.35rem;
+    gap: var(--space-02);
     flex-wrap: wrap;
   }
   .holding-nums strong {
-    font-size: 1rem;
+    font-size: var(--font-16);
   }
   .holding-nums .hint.inline {
-    font-size: 0.8125rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
   }
   .holding-count {
-    font-size: 0.8125rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
   }
   .holding-histogram {
-    margin: 1rem 0;
-    padding: 1rem;
+    margin: var(--space-05) 0;
+    padding: var(--space-05);
     background: var(--bg);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
   }
   .hist-legend {
     display: flex;
-    gap: 1.25rem;
-    font-size: 0.8125rem;
-    margin-bottom: 0.75rem;
+    gap: var(--space-05);
+    font-size: var(--font-12);
+    margin-bottom: var(--space-04);
   }
   .hist-legend-item {
     display: flex;
     align-items: center;
-    gap: 0.4rem;
+    gap: var(--space-03);
     color: var(--ink-soft);
   }
   .swatch {
     width: 0.75rem;
     height: 0.75rem;
-    border-radius: 2px;
+    border-radius: var(--radius-sm);
   }
   .swatch.win {
     background: #2ea043;
@@ -1119,11 +1127,11 @@
   }
   .hist-bars {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 0.5rem;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-03);
     align-items: flex-end;
     height: 120px;
-    padding-top: 1rem;
+    padding-top: var(--space-05);
   }
   .hist-col {
     display: flex;
@@ -1134,7 +1142,7 @@
   }
   .hist-bars-pair {
     display: flex;
-    gap: 4px;
+    gap: var(--space-02);
     align-items: flex-end;
     height: 90px;
     width: 100%;
@@ -1149,11 +1157,11 @@
   }
   .hist-bar {
     width: 100%;
-    border-radius: 3px 3px 0 0;
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
     display: flex;
     justify-content: center;
     align-items: flex-start;
-    padding-top: 2px;
+    padding-top: var(--space-01);
     transition: height 0.2s ease;
   }
   .hist-bar.win {
@@ -1163,37 +1171,37 @@
     background: #da3633;
   }
   .hist-bar-count {
-    font-size: 0.8125rem;
+    font-size: var(--font-12);
     color: #fff;
     font-weight: 600;
   }
   .hist-label {
-    font-size: 0.8125rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
-    margin-top: 0.5rem;
+    margin-top: var(--space-03);
     white-space: nowrap;
   }
   .holding-excluded {
-    font-size: 0.8125rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
-    margin: 0.5rem 0 0;
+    margin: var(--space-03) 0 0;
   }
   .holding-comment {
-    margin-top: 0.75rem;
-    padding: 0.6rem 0.8rem;
+    margin-top: var(--space-04);
+    padding: var(--space-03) var(--space-04);
     background: rgba(210, 153, 34, 0.1);
     border-left: 3px solid var(--gold);
-    border-radius: 0 4px 4px 0;
-    font-size: 0.875rem;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    font-size: var(--font-14);
     color: var(--ink);
   }
   :global(.badge-level-cross) {
     display: inline-block;
-    padding: 0.1rem 0.35rem;
-    border-radius: 3px;
-    font-size: 0.75rem;
+    padding: var(--space-01) var(--space-02);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-12);
     font-weight: 600;
-    margin-left: 0.35rem;
+    margin-left: var(--space-02);
     vertical-align: middle;
   }
   :global(.badge-level-cross.loss) {
@@ -1215,13 +1223,13 @@
     max-width: 320px;
   }
   .flt.flt-search input[type='search'] {
-    padding: 0.35rem 0.6rem;
+    padding: var(--space-02) var(--space-03);
     border: 1px solid var(--hairline);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     background: var(--surface);
     color: var(--ink);
     font: inherit;
-    font-size: 0.875rem;
+    font-size: var(--font-14);
   }
   .flt.flt-search input[type='search']:focus {
     outline: none;
@@ -1233,33 +1241,33 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 1rem;
+    gap: var(--space-05);
     flex-wrap: wrap;
-    margin: 0.75rem 0 1rem;
-    padding: 0.75rem 1rem;
+    margin: var(--space-04) 0 var(--space-05);
+    padding: var(--space-04) var(--space-05);
     background: rgba(255, 255, 255, 0.02);
     border: 1px solid var(--hairline);
-    border-radius: 14px;
+    border-radius: var(--radius-lg);
   }
 
   .v2-pills-row {
     display: flex;
-    gap: 0.4rem;
+    gap: var(--space-03);
     flex-wrap: wrap;
     align-items: center;
   }
   .v2-filter-pill {
     background: rgba(255, 255, 255, 0.04);
     border: 1px solid var(--hairline);
-    border-radius: 999px;
-    padding: 0.35rem 0.85rem;
-    font-size: 0.875rem;
+    border-radius: var(--radius-full);
+    padding: var(--space-02) var(--space-04);
+    font-size: var(--font-14);
     font-weight: 600;
     color: var(--ink-soft);
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
+    gap: var(--space-02);
     transition: all 0.15s ease;
   }
   .v2-filter-pill:hover {
@@ -1274,28 +1282,28 @@
     box-shadow: 0 0 10px rgba(245, 158, 11, 0.2);
   }
   .v2-pill-cnt {
-    font-size: 0.75rem;
+    font-size: var(--font-12);
     opacity: 0.8;
     font-weight: 500;
     background: rgba(0, 0, 0, 0.25);
-    padding: 0.1rem 0.35rem;
-    border-radius: 999px;
+    padding: var(--space-01) var(--space-02);
+    border-radius: var(--radius-full);
   }
 
   .v2-layout-toggle {
     display: inline-flex;
     background: rgba(0, 0, 0, 0.3);
     border: 1px solid var(--hairline);
-    border-radius: 8px;
-    padding: 2px;
-    gap: 2px;
+    border-radius: var(--radius-md);
+    padding: var(--space-01);
+    gap: var(--space-01);
   }
   .v2-toggle-btn {
     background: transparent;
     border: 1px solid transparent;
-    padding: 0.35rem 0.75rem;
-    border-radius: 6px;
-    font-size: 0.85rem;
+    padding: var(--space-02) var(--space-04);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-14);
     font-weight: 600;
     color: var(--ink-soft);
     cursor: pointer;
@@ -1310,17 +1318,17 @@
   .v2-bento-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: 1.25rem;
-    margin: 1rem 0 1.5rem;
+    gap: var(--space-05);
+    margin: var(--space-05) 0 var(--space-06);
   }
   .v2-pos-card {
     background: linear-gradient(145deg, rgba(26, 28, 34, 0.95), rgba(18, 19, 23, 0.98));
     border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 16px;
-    padding: 1.25rem;
+    border-radius: var(--radius-lg);
+    padding: var(--space-05);
     display: flex;
     flex-direction: column;
-    gap: 0.85rem;
+    gap: var(--space-04);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
     transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
   }
@@ -1338,35 +1346,35 @@
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    gap: 0.5rem;
+    gap: var(--space-03);
   }
   .v2-card-sym-row {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--space-03);
   }
   .v2-card-symbol {
-    font-size: 1.4rem;
+    font-size: var(--font-24);
     font-weight: 800;
     color: #f8fafc;
     letter-spacing: -0.01em;
   }
   .v2-class-tag {
-    font-size: 0.75rem;
+    font-size: var(--font-12);
     font-weight: 700;
-    padding: 0.15rem 0.5rem;
-    border-radius: 4px;
+    padding: var(--space-01) var(--space-03);
+    border-radius: var(--radius-sm);
     background: rgba(245, 158, 11, 0.12);
     color: #fbbf24;
     border: 1px solid rgba(245, 158, 11, 0.25);
   }
   .v2-card-meta {
-    font-size: 0.8125rem;
+    font-size: var(--font-12);
     color: #94a3b8;
     display: flex;
     align-items: center;
-    gap: 0.35rem;
-    margin-top: 0.15rem;
+    gap: var(--space-02);
+    margin-top: var(--space-01);
   }
   .v2-sep {
     color: var(--hairline);
@@ -1375,10 +1383,10 @@
   .v2-card-kz-badge {
     display: inline-flex;
     align-items: center;
-    gap: 0.3rem;
-    padding: 0.3rem 0.6rem;
-    border-radius: 8px;
-    font-size: 0.875rem;
+    gap: var(--space-02);
+    padding: var(--space-02) var(--space-03);
+    border-radius: var(--radius-md);
+    font-size: var(--font-14);
     font-weight: 700;
     white-space: nowrap;
   }
@@ -1395,37 +1403,37 @@
   .v2-card-kz-dash {
     color: #64748b;
     font-weight: 700;
-    font-size: 1.1rem;
+    font-size: var(--font-18);
   }
   .v2-kz-pct {
-    font-size: 0.8125rem;
+    font-size: var(--font-12);
     opacity: 0.9;
   }
 
   .v2-card-metrics {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 0.4rem;
+    gap: var(--space-03);
     background: rgba(0, 0, 0, 0.25);
     border: 1px solid rgba(255, 255, 255, 0.05);
-    border-radius: 10px;
-    padding: 0.75rem 0.6rem;
+    border-radius: var(--radius-md);
+    padding: var(--space-04) var(--space-03);
   }
   .v2-c-metric {
     display: flex;
     flex-direction: column;
-    gap: 0.2rem;
+    gap: var(--space-02);
     min-width: 0;
   }
   .v2-c-lbl {
-    font-size: 0.75rem;
+    font-size: var(--font-12);
     color: #94a3b8;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
   .v2-c-val {
-    font-size: 0.95rem;
+    font-size: var(--font-16);
     font-weight: 600;
     color: #f1f5f9;
     white-space: nowrap;
@@ -1438,31 +1446,31 @@
   .v2-card-pay-wrap {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
+    gap: var(--space-02);
   }
   .v2-pay-label-row {
     display: flex;
     justify-content: space-between;
-    font-size: 0.8125rem;
+    font-size: var(--font-12);
     color: #94a3b8;
   }
   .v2-pay-track {
     height: 6px;
-    border-radius: 999px;
+    border-radius: var(--radius-full);
     background: rgba(255, 255, 255, 0.08);
     overflow: hidden;
   }
   .v2-pay-bar {
     height: 100%;
-    border-radius: 999px;
+    border-radius: var(--radius-full);
     background: linear-gradient(90deg, #f59e0b, #fbbf24);
   }
 
   .v2-card-levels {
-    font-size: 0.8125rem;
-    padding: 0.4rem 0.6rem;
+    font-size: var(--font-12);
+    padding: var(--space-03) var(--space-03);
     background: rgba(255, 255, 255, 0.03);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     border: 1px dashed rgba(255, 255, 255, 0.1);
     color: #cbd5e1;
   }
@@ -1470,10 +1478,10 @@
   .v2-card-expand-btn {
     background: rgba(255, 255, 255, 0.03);
     border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 8px;
-    padding: 0.5rem;
+    border-radius: var(--radius-md);
+    padding: var(--space-03);
     color: #fbbf24;
-    font-size: 0.85rem;
+    font-size: var(--font-14);
     font-weight: 600;
     cursor: pointer;
     text-align: center;
@@ -1487,40 +1495,40 @@
   .v2-card-detail-body {
     background: var(--bg);
     border: 1px solid var(--hairline);
-    border-radius: 10px;
-    padding: 0.5rem;
-    margin-top: 0.25rem;
+    border-radius: var(--radius-md);
+    padding: var(--space-03);
+    margin-top: var(--space-02);
   }
 
   .v2-empty-cards {
     grid-column: 1 / -1;
-    padding: 2.5rem;
+    padding: var(--space-08);
     text-align: center;
     color: var(--ink-soft);
     background: var(--surface);
-    border-radius: 12px;
+    border-radius: var(--radius-md);
     border: 1px dashed var(--hairline);
-    font-size: 0.95rem;
+    font-size: var(--font-16);
   }
 
   /* Pozisyonlar V2 Mode Genel İyileştirmeleri */
   .pozisyonlar.v2-mode .flt label {
-    font-size: 0.875rem;
+    font-size: var(--font-14);
     font-weight: 600;
   }
   .pozisyonlar.v2-mode .flt select,
   .pozisyonlar.v2-mode .flt input {
-    padding: 0.4rem 0.65rem;
-    font-size: 0.9375rem;
-    border-radius: 8px;
+    padding: var(--space-03) var(--space-04);
+    font-size: var(--font-14);
+    border-radius: var(--radius-md);
   }
   .pozisyonlar.v2-mode .holding-panel {
-    border-radius: 16px;
-    padding: 1.5rem;
+    border-radius: var(--radius-lg);
+    padding: var(--space-06);
     border: 1px solid var(--hairline);
   }
   .pozisyonlar.v2-mode .holding-comment {
-    font-size: 0.95rem;
+    font-size: var(--font-16);
     line-height: 1.5;
   }
 </style>

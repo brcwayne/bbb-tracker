@@ -15,6 +15,30 @@ async function derived() {
 }
 
 describe('Panorama', () => {
+  it('V3: class tiles open into holdings, a holding shows its cost', async () => {
+    const { setUiMode } = await import('../lib/settings.svelte')
+    const { fireEvent } = await import('@testing-library/svelte')
+    setUiMode('v3')
+    const v = await derived()
+    const { getByTestId, container, getByText, queryByText } = render(Panorama, {
+      props: { dataset: v.dataset, derived: v.derived, view: v.derived },
+    })
+    expect(getByTestId('v3-panorama')).toBeInTheDocument()
+    const karolar = () => [...container.querySelectorAll<HTMLButtonElement>('.v3-plaka button.karo')]
+    const sinif = karolar().find((k) => !k.getAttribute('aria-label')!.startsWith('Nakit'))!
+    await fireEvent.click(sinif)
+    const varlik = karolar()[0]
+    await fireEvent.click(varlik)
+    expect(container.querySelector('.detail')?.textContent).toContain('maliyet')
+    await fireEvent.click(getByText('Hepsine dön'))
+    expect(queryByText('Hepsine dön')).toBeNull()
+    const range = [...container.querySelectorAll('.ranges button')].find((b) => b.textContent === 'Tümü') as HTMLButtonElement
+    await fireEvent.click(range)
+    expect(range.getAttribute('aria-pressed')).toBe('true')
+    expect(container.querySelectorAll('.recent li').length).toBe(Math.min(5, v.dataset!.transactions.length))
+    setUiMode('classic')
+  })
+
   it('shows KPI band with realized profit and equity, and top metadata strip (H2)', async () => {
     const v = await derived()
     const { getByText, container } = render(Panorama, { props: { dataset: v.dataset, derived: v.derived } })

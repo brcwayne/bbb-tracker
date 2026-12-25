@@ -6,7 +6,12 @@
   import { deleteRecord, updateRecord, writeMultiAndCommit, load } from '../../lib/data/store'
   import { ConflictError } from '../../lib/data/drive'
   import { tryFmt, usd, fmtCurrency, todayLocalIso } from '../../lib/format'
-  import { toTry } from '../../lib/settings.svelte'
+  import { toTry, settings, levhaModu } from '../../lib/settings.svelte'
+  import Kapak from '../../lib/v3/Kapak.svelte'
+  import Plaka from '../../lib/v3/Plaka.svelte'
+  import Sutunlar from '../../lib/v3/Sutunlar.svelte'
+  import { ayGiderleri, sonAylar } from '../../lib/v3/ozet'
+  import { monthLabel, monthShort, dateShort } from '../../lib/format'
   import EmptyState from '../../lib/ui/EmptyState.svelte'
   import HarcamaFormu from './HarcamaFormu.svelte'
   import KategoriFormu from './KategoriFormu.svelte'
@@ -31,7 +36,9 @@
   let showAdd = $state(false)
   let showCategoryModal = $state(false)
   let showFutureInline = $state(false)
-  let futureExpanded = $state(true)
+  let futureExpanded = $state(!levhaModu())
+  let fAy = $state('')
+  const isV3 = $derived(levhaModu())
   let editing = $state<PersonalTx | null>(null)
   let deleteTarget = $state<PersonalTx | null>(null)
   let deleting = $state(false)
@@ -67,6 +74,7 @@
   const filteredRows = $derived.by(() => {
     return allRows
       .filter((r) => {
+        if (isV3 && fAy && !r.tarih.startsWith(fAy)) return false
         if (fKategori && r.kategori !== fKategori) return false
         if (fSahip && r.sahip !== fSahip) return false
         if (fHesap && r.hesap !== fHesap) return false
@@ -103,6 +111,18 @@
         return sortDir === 'asc' ? cmp : -cmp
       })
   })
+
+  // V3 özeti: sahip, hesap ve aramaya uyar; ay ve kategoriyi kendisi seçer.
+  const ayAktif = $derived(fAy || today.slice(0, 7))
+  const ozetRows = $derived(allRows.filter((r) => (!fSahip || r.sahip === fSahip) && (!fHesap || r.hesap === fHesap)))
+  const ayOzet = $derived(ayGiderleri(ozetRows, ayAktif, today, toTry))
+  const aylik = $derived(
+    sonAylar(today, 12).map((ay) => {
+      const toplam = ayGiderleri(ozetRows, ay, today, toTry).toplam
+      return { key: ay, etiket: monthShort(`${ay}-01`), deger: toplam, yazi: `${monthLabel(`${ay}-01`)}: ${tryFmt(toplam)}` }
+    }),
+  )
+  const oncekiToplam = $derived(aylik[aylik.findIndex((a) => a.key === ayAktif) - 1]?.deger)
 
   const isFutureTx = (r: PersonalTx) => r.tarih > today || r.durum === 'planlandi'
   const futureRows = $derived(filteredRows.filter(isFutureTx))
@@ -292,6 +312,35 @@
       </div>
     {/if}
 
+    {#if isV3}
+      <Kapak
+        baslik={`${monthLabel(`${ayAktif}-01`)} harcaman`}
+        buyuk={tryFmt(ayOzet.toplam)}
+        alt={oncekiToplam != null ? `Bir önceki ay ${tryFmt(oncekiToplam)}` : undefined}
+      />
+      <Sutunlar sutunlar={aylik} secili={ayAktif} sec={(ay) => (fAy = ay)} />
+      <Plaka
+        etiket="Harcamanın kategorilere göre haritası"
+        dilimler={ayOzet.kategoriler.map((k) => ({
+          key: k.kod,
+          ad: catName(k.kod),
+          deger: k.toplam,
+          yazi: tryFmt(k.toplam),
+          alt: ayOzet.toplam > 0 ? `%${Math.round((k.toplam / ayOzet.toplam) * 100)}, ${k.adet} kayıt` : undefined,
+        }))}
+        secili={fKategori || null}
+        sec={(kod) => {
+          fKategori = fKategori === kod ? '' : kod
+          fAy = ayAktif
+        }}
+      />
+      {#if fAy}
+        <button type="button" class="v3-hap" onclick={() => { fAy = ''; fKategori = '' }}>
+          Tablo {monthLabel(`${fAy}-01`)} ile sınırlı. Bütün ayları göster
+        </button>
+      {/if}
+    {/if}
+
     <!-- Filtreler -->
     <div class="filters">
       <div class="filter-item">
@@ -387,7 +436,7 @@
                   class:planned-row={isPlanned}
                 >
                   <td data-col="tarih" class="nowrap">
-                    {r.tarih}
+                    {isV3 ? dateShort(r.tarih) : r.tarih}
                     {#if isPlanned}
                       <span class="future-marker" title="Tekrarlayan işlemden otomatik üretildi, henüz onaylanmadı">Planlandı</span>
                     {:else if isFuture}
@@ -578,13 +627,13 @@
 
 <style>
   .empty-container {
-    padding: 3rem 1rem;
+    padding: var(--space-09) var(--space-05);
   }
   .page-container {
-    padding: 1rem 1.25rem;
+    padding: var(--space-05) var(--space-05);
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: var(--space-05);
     max-width: 1100px;
     margin: 0 auto;
   }
@@ -593,21 +642,21 @@
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 0.75rem;
+    gap: var(--space-04);
   }
   .left-actions {
     display: flex;
     align-items: center;
-    gap: 1rem;
+    gap: var(--space-05);
     flex-wrap: wrap;
   }
   .btn-add {
     background: var(--accent-defter, #c9a86a);
     color: #121212;
     border: none;
-    border-radius: 4px;
-    padding: 0.45rem 0.95rem;
-    font-size: 0.88rem;
+    border-radius: var(--radius-sm);
+    padding: var(--space-03) var(--space-05);
+    font-size: var(--font-14);
     font-weight: 600;
     cursor: pointer;
     transition: opacity 0.15s;
@@ -617,71 +666,71 @@
     cursor: not-allowed;
   }
   .drive-notice {
-    font-size: 0.8rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
     font-style: italic;
   }
   .form-modal {
-    margin-bottom: 0.5rem;
+    margin-bottom: var(--space-03);
   }
   .confirm-delete {
     background: rgba(224, 86, 96, 0.12);
     border: 1px solid var(--loss);
-    border-radius: 6px;
-    padding: 0.85rem 1rem;
+    border-radius: var(--radius-sm);
+    padding: var(--space-04) var(--space-05);
     display: flex;
     flex-direction: column;
-    gap: 0.65rem;
+    gap: var(--space-04);
   }
   .confirm-delete p {
     margin: 0;
     color: var(--ink);
-    font-size: 0.9rem;
+    font-size: var(--font-14);
   }
   .confirm-actions {
     display: flex;
-    gap: 0.6rem;
+    gap: var(--space-03);
   }
   .btn-secondary {
     background: var(--surface-2);
     color: var(--ink);
     border: 1px solid var(--hairline);
-    border-radius: 4px;
-    padding: 0.35rem 0.75rem;
-    font-size: 0.85rem;
+    border-radius: var(--radius-sm);
+    padding: var(--space-02) var(--space-04);
+    font-size: var(--font-14);
     cursor: pointer;
   }
   .btn-danger {
     background: var(--loss);
     color: #fff;
     border: none;
-    border-radius: 4px;
-    padding: 0.35rem 0.75rem;
-    font-size: 0.85rem;
+    border-radius: var(--radius-sm);
+    padding: var(--space-02) var(--space-04);
+    font-size: var(--font-14);
     font-weight: 600;
     cursor: pointer;
   }
   .error {
     color: var(--loss);
-    font-size: 0.82rem;
+    font-size: var(--font-14);
   }
   .filters {
     display: flex;
-    gap: 0.75rem;
+    gap: var(--space-04);
     align-items: flex-end;
     flex-wrap: wrap;
     background: var(--surface);
-    padding: 0.85rem 1rem;
-    border-radius: 6px;
+    padding: var(--space-04) var(--space-05);
+    border-radius: var(--radius-sm);
     border: 1px solid var(--hairline);
   }
   .filter-item {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
+    gap: var(--space-02);
   }
   .filter-item label {
-    font-size: 0.75rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
     text-transform: uppercase;
     letter-spacing: 0.04em;
@@ -691,9 +740,9 @@
     background: var(--surface-2);
     color: var(--ink);
     border: 1px solid var(--hairline);
-    padding: 0.35rem 0.6rem;
-    border-radius: 4px;
-    font-size: 0.85rem;
+    padding: var(--space-02) var(--space-03);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-14);
   }
   .filter-item select:focus,
   .filter-item input:focus {
@@ -705,13 +754,13 @@
     min-width: 160px;
   }
   .row-count {
-    font-size: 0.82rem;
+    font-size: var(--font-14);
     color: var(--ink-soft);
   }
   .table-container {
     background: var(--surface);
     border: 1px solid var(--hairline);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     overflow: hidden;
   }
   .dt-wrap {
@@ -724,14 +773,14 @@
   }
   th,
   td {
-    padding: 0.45rem 0.65rem;
+    padding: var(--space-03) var(--space-04);
     border-bottom: 1px solid var(--hairline);
     text-align: left;
-    font-size: 0.86rem;
+    font-size: var(--font-14);
   }
   th {
     background: var(--surface-2);
-    font-size: 0.78rem;
+    font-size: var(--font-12);
     text-transform: uppercase;
     letter-spacing: 0.03em;
     color: var(--ink-soft);
@@ -760,7 +809,7 @@
     border-bottom: none;
   }
   tbody tr.inline-row > td {
-    padding: 0.25rem 0.75rem 1rem;
+    padding: var(--space-02) var(--space-04) var(--space-05);
     white-space: normal;
     background: var(--surface-2);
     border-bottom: 1px solid var(--hairline);
@@ -769,21 +818,21 @@
     background: var(--surface);
     border: 1px solid var(--hairline);
     border-left: 3px solid var(--accent-defter, #c9a86a);
-    border-radius: 6px;
-    padding: 1rem 1.25rem;
-    margin: 0.25rem 0 0.5rem;
+    border-radius: var(--radius-sm);
+    padding: var(--space-05) var(--space-05);
+    margin: var(--space-02) 0 var(--space-03);
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
   }
   .inline-box-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 0.75rem;
-    padding-bottom: 0.4rem;
+    margin-bottom: var(--space-04);
+    padding-bottom: var(--space-03);
     border-bottom: 1px solid var(--hairline);
   }
   .inline-box-title {
-    font-size: 0.88rem;
+    font-size: var(--font-14);
     color: var(--ink-soft);
   }
   .inline-box-title strong {
@@ -794,10 +843,10 @@
     background: none;
     border: none;
     color: var(--ink-soft);
-    font-size: 1.1rem;
+    font-size: var(--font-18);
     cursor: pointer;
-    padding: 0.1rem 0.4rem;
-    border-radius: 4px;
+    padding: var(--space-01) var(--space-03);
+    border-radius: var(--radius-sm);
     line-height: 1;
   }
   .inline-close:hover {
@@ -822,12 +871,12 @@
   .btn-icon {
     background: none;
     border: 1px solid var(--hairline);
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     color: var(--ink-soft);
-    padding: 0.2rem 0.45rem;
-    font-size: 0.85rem;
+    padding: var(--space-02) var(--space-03);
+    font-size: var(--font-14);
     cursor: pointer;
-    margin: 0 0.15rem;
+    margin: 0 var(--space-01);
   }
   .btn-icon:hover:not(:disabled) {
     background: var(--surface-2);
@@ -848,28 +897,28 @@
     cursor: not-allowed;
   }
   .no-results {
-    padding: 2rem;
+    padding: var(--space-07);
     text-align: center;
     color: var(--ink-soft);
   }
   .future-marker {
     display: inline-block;
-    font-size: 0.68rem;
-    padding: 0.1rem 0.4rem;
-    border-radius: 4px;
+    font-size: var(--font-12);
+    padding: var(--space-01) var(--space-03);
+    border-radius: var(--radius-sm);
     background: rgba(201, 168, 106, 0.15);
     color: var(--gold);
     border: 1px solid rgba(201, 168, 106, 0.3);
-    margin-left: 0.4rem;
+    margin-left: var(--space-03);
     vertical-align: middle;
   }
   .btn-cat-top {
     background: var(--surface-2);
     color: var(--ink);
     border: 1px solid var(--hairline);
-    border-radius: 4px;
-    padding: 0.45rem 0.85rem;
-    font-size: 0.88rem;
+    border-radius: var(--radius-sm);
+    padding: var(--space-03) var(--space-04);
+    font-size: var(--font-14);
     font-weight: 500;
     cursor: pointer;
     transition: background 0.15s;
@@ -883,19 +932,19 @@
     cursor: not-allowed;
   }
   .count-breakdown {
-    font-size: 0.76rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
-    margin-left: 0.25rem;
+    margin-left: var(--space-02);
   }
   .checkbox-filter {
     justify-content: flex-end;
-    padding-bottom: 0.2rem;
+    padding-bottom: var(--space-02);
   }
   .toggle-label {
     display: flex;
     align-items: center;
-    gap: 0.4rem;
-    font-size: 0.82rem;
+    gap: var(--space-03);
+    font-size: var(--font-14);
     color: var(--ink-soft);
     cursor: pointer;
     user-select: none;
@@ -906,7 +955,7 @@
   .future-accordion {
     background: var(--surface);
     border: 1px solid rgba(201, 168, 106, 0.35);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     overflow: hidden;
     transition: border-color 0.2s;
   }
@@ -917,12 +966,12 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0.75rem 1rem;
+    padding: var(--space-04) var(--space-05);
     background: rgba(201, 168, 106, 0.08);
     cursor: pointer;
     user-select: none;
     list-style: none;
-    font-size: 0.88rem;
+    font-size: var(--font-14);
   }
   .future-summary::-webkit-details-marker {
     display: none;
@@ -930,10 +979,10 @@
   .summary-left {
     display: flex;
     align-items: center;
-    gap: 0.6rem;
+    gap: var(--space-03);
   }
   .chevron {
-    font-size: 0.8rem;
+    font-size: var(--font-12);
     color: var(--accent-defter, #c9a86a);
     width: 1rem;
   }
@@ -942,15 +991,15 @@
     color: var(--ink);
   }
   .summary-badge {
-    font-size: 0.75rem;
+    font-size: var(--font-12);
     background: rgba(201, 168, 106, 0.2);
     color: var(--gold, #c9a86a);
-    padding: 0.15rem 0.5rem;
-    border-radius: 10px;
+    padding: var(--space-01) var(--space-03);
+    border-radius: var(--radius-md);
     font-weight: 500;
   }
   .summary-right {
-    font-size: 0.85rem;
+    font-size: var(--font-14);
     color: var(--ink-soft);
   }
   .summary-right strong {
@@ -964,13 +1013,13 @@
     border-radius: 0;
   }
   .no-past-notice {
-    padding: 1.5rem;
+    padding: var(--space-06);
     text-align: center;
     background: var(--surface);
     border: 1px dashed var(--hairline);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     color: var(--ink-soft);
-    font-size: 0.88rem;
+    font-size: var(--font-14);
   }
   .cat-modal-backdrop {
     position: fixed;
@@ -980,13 +1029,13 @@
     align-items: center;
     justify-content: center;
     z-index: 1000;
-    padding: 1rem;
+    padding: var(--space-05);
   }
   .cat-modal-dialog {
     background: var(--surface);
     border: 1px solid var(--hairline);
-    border-radius: 8px;
-    padding: 1.25rem;
+    border-radius: var(--radius-md);
+    padding: var(--space-05);
     max-width: 480px;
     width: 100%;
     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);

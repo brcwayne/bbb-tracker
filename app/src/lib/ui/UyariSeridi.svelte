@@ -86,8 +86,8 @@
     background: rgba(229, 154, 56, 0.08);
     border-bottom: 1px solid rgba(229, 154, 56, 0.25);
     color: var(--ink);
-    font-size: 0.8125rem;
-    padding: 0.5rem 1.25rem;
+    font-size: var(--font-12);
+    padding: var(--space-03) var(--space-05);
     transition: background 0.15s ease;
   }
   .uyari-seridi.has-hata {
@@ -100,15 +100,15 @@
     justify-content: space-between;
     cursor: pointer;
     user-select: none;
-    gap: 0.75rem;
+    gap: var(--space-04);
   }
   .summary {
     display: flex;
     align-items: center;
-    gap: 0.45rem;
+    gap: var(--space-03);
   }
   .icon {
-    font-size: 0.95rem;
+    font-size: var(--font-16);
     line-height: 1;
   }
   .count {
@@ -123,33 +123,33 @@
     background: none;
     border: none;
     color: var(--ink-soft);
-    font-size: 0.8125rem;
+    font-size: var(--font-12);
     cursor: pointer;
-    padding: 0.2rem 0.4rem;
-    border-radius: 3px;
+    padding: var(--space-02) var(--space-03);
+    border-radius: var(--radius-sm);
   }
   .toggle-btn:hover {
     color: var(--ink);
     background: var(--row-hover);
   }
   .list {
-    margin: 0.5rem 0 0.25rem;
+    margin: var(--space-03) 0 var(--space-02);
     padding: 0;
     list-style: none;
     display: flex;
     flex-direction: column;
-    gap: 0.35rem;
+    gap: var(--space-02);
   }
   .item {
     display: flex;
     align-items: baseline;
-    gap: 0.5rem;
-    padding: 0.15rem 0;
+    gap: var(--space-03);
+    padding: var(--space-01) 0;
     line-height: 1.4;
   }
   .bullet {
     color: var(--ink-soft);
-    font-size: 0.9rem;
+    font-size: var(--font-14);
     flex-shrink: 0;
   }
   .item-hata .bullet {
@@ -164,7 +164,7 @@
   }
   .action {
     flex-shrink: 0;
-    margin-left: 0.75rem;
+    margin-left: var(--space-04);
   }
   .link {
     color: var(--ink-soft);

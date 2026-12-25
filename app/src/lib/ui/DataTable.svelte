@@ -145,7 +145,7 @@
   }
   th,
   td {
-    padding: 0.4rem 0.6rem;
+    padding: var(--space-03) var(--space-03);
     border-bottom: 1px solid var(--hairline);
     text-align: left;
     white-space: nowrap;
@@ -154,7 +154,7 @@
   thead th {
     color: var(--ink-soft);
     font-weight: 600;
-    font-size: 0.85em;
+    font-size: max(var(--font-12), 0.85em);
     letter-spacing: 0.02em;
     border-bottom-color: var(--ink-soft);
   }
@@ -181,7 +181,7 @@
     width: 0.9em;
     margin-right: 0.15em;
     color: var(--ink-soft);
-    font-size: 0.8em;
+    font-size: max(var(--font-12), 0.8em);
   }
   tbody tr.clickable {
     cursor: pointer;

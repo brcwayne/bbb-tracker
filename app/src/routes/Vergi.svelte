@@ -1,7 +1,9 @@
 <script lang="ts">
   import type { Dataset } from '../lib/data/types'
   import type { DerivedBundle } from '../lib/data/store'
-  import { money } from '../lib/settings.svelte'
+  import { money, settings, levhaModu } from '../lib/settings.svelte'
+  import Kapak from '../lib/v3/Kapak.svelte'
+  import Plaka from '../lib/v3/Plaka.svelte'
   import { dateShort, DASH, tryFmt } from '../lib/format'
   import SectionHeader from '../lib/ui/SectionHeader.svelte'
   import DataTable from '../lib/ui/DataTable.svelte'
@@ -89,6 +91,31 @@
     </div>
 
     <!-- Yıllık Özet Kartları -->
+    {#if levhaModu()}
+      <Kapak
+        baslik={`${seciliYil} yılında gerçekleşen net ${ozet.gerceklesenKzUsd < 0 ? 'zarar' : 'kâr'}`}
+        buyuk={money(ozet.gerceklesenKzUsd, { sign: true, whole: true })}
+        alt={`${ozet.satisSayisi} satış: hasılat ${money(ozet.toplamHasilatUsd, { whole: true })}, maliyet ${money(ozet.toplamMaliyetUsd, { whole: true })}`}
+      />
+      <p class="v3-ara-satir">
+        Kârlı satışlar <b class="num">{money(ozet.toplamKarUsd, { whole: true })}</b>, zararlılar
+        <b class="num">{money(ozet.toplamZararUsd, { whole: true })}</b>, komisyon
+        <b class="num">{money(ozet.komisyonUsd)}</b>, temettü <b class="num">{money(ozet.temettuUsd)}</b>.
+      </p>
+      <Plaka
+        etiket="Sınıflara göre gerçekleşen kâr ve zarar haritası"
+        yukseklik={280}
+        dilimler={ozet.siniflar.map((c) => ({
+          key: c.sinifEtiket,
+          ad: c.sinifEtiket,
+          deger: Math.abs(c.netKzUsd),
+          yazi: money(c.netKzUsd, { sign: true, whole: true }),
+          alt: `${c.satisSayisi} satış`,
+          renk: c.netKzUsd < 0 ? 3 : 2,
+        }))}
+      />
+      <p class="v3-ara-satir">Karonun büyüklüğü tutarı, rengi kâr mı zarar mı olduğunu gösterir; zararlılar eksi işaretli.</p>
+    {:else}
     <SectionHeader title={`${seciliYil} Yılı Özeti`} note={`${ozet.satisSayisi} satış işlemi`} />
     <dl class="mini">
       <div>
@@ -130,6 +157,7 @@
         <dd class="num">{money(ozet.temettuUsd)}</dd>
       </div>
     </dl>
+    {/if}
 
     {#if ozet.satislar.length === 0}
       <div class="empty-year" data-testid="empty-year-msg">
@@ -191,7 +219,7 @@
 
 <style>
   .vergi {
-    padding: 1.25rem 1.25rem 2.5rem;
+    padding: var(--space-05) var(--space-05) var(--space-08);
     max-width: min(1100px, 96vw);
     margin: 0 auto;
   }
@@ -200,14 +228,14 @@
     background: var(--surface);
     border: 1px solid var(--hairline);
     border-left: 4px solid var(--gold);
-    border-radius: 6px;
-    padding: 0.75rem 1rem;
-    margin-bottom: 1.25rem;
+    border-radius: var(--radius-sm);
+    padding: var(--space-04) var(--space-05);
+    margin-bottom: var(--space-05);
   }
 
   .disclaimer-text {
     margin: 0;
-    font-size: 0.875rem;
+    font-size: var(--font-14);
     line-height: 1.4;
     color: var(--ink-soft);
   }
@@ -216,39 +244,39 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 1rem;
-    margin-bottom: 1.25rem;
+    gap: var(--space-05);
+    margin-bottom: var(--space-05);
     flex-wrap: wrap;
   }
 
   .toolbar-left {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--space-03);
   }
 
   .yil-label {
-    font-size: 0.875rem;
+    font-size: var(--font-14);
     font-weight: 500;
     color: var(--ink);
   }
 
   .yil-select {
-    padding: 0.375rem 0.75rem;
-    font-size: 0.875rem;
+    padding: var(--space-02) var(--space-04);
+    font-size: var(--font-14);
     font-weight: 600;
     border: 1px solid var(--hairline);
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     background: var(--surface);
     color: var(--ink);
     cursor: pointer;
   }
 
   .csv-btn {
-    padding: 0.375rem 0.875rem;
-    font-size: 0.875rem;
+    padding: var(--space-02) var(--space-04);
+    font-size: var(--font-14);
     font-weight: 500;
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     border: 1px solid var(--hairline);
     background: var(--surface);
     color: var(--ink);
@@ -261,53 +289,53 @@
   }
 
   .empty-year {
-    padding: 2.5rem 1rem;
+    padding: var(--space-08) var(--space-05);
     text-align: center;
     color: var(--ink-soft);
     background: var(--surface);
     border: 1px dashed var(--hairline);
-    border-radius: 6px;
-    margin: 1.5rem 0;
+    border-radius: var(--radius-sm);
+    margin: var(--space-06) 0;
   }
 
   .empty-year p {
     margin: 0;
-    font-size: 0.9375rem;
+    font-size: var(--font-14);
   }
 
   .table-container {
-    margin-bottom: 1.5rem;
+    margin-bottom: var(--space-06);
   }
 
   dl.mini {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-    gap: 0.5rem;
-    margin-bottom: 1.5rem;
+    gap: var(--space-03);
+    margin-bottom: var(--space-06);
   }
 
   dl.mini > div {
     background: var(--surface);
     border: 1px solid var(--hairline);
-    border-radius: 6px;
-    padding: 0.625rem 0.75rem;
+    border-radius: var(--radius-sm);
+    padding: var(--space-03) var(--space-04);
   }
 
   dl.mini dt {
-    font-size: 0.75rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
-    margin-bottom: 0.25rem;
+    margin-bottom: var(--space-02);
   }
 
   dl.mini dt .scope {
-    font-size: 0.6875rem;
+    font-size: var(--font-12);
     opacity: 0.8;
     display: block;
   }
 
   dl.mini dd {
     margin: 0;
-    font-size: 1.125rem;
+    font-size: var(--font-18);
     font-weight: 600;
     color: var(--ink);
   }

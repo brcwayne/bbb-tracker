@@ -58,9 +58,9 @@
     background: var(--surface-2);
     border: 1px solid var(--hairline);
     color: var(--ink-soft);
-    border-radius: 6px;
-    padding: 0.2rem 0.5rem;
-    font-size: 0.75rem;
+    border-radius: var(--radius-sm);
+    padding: var(--space-02) var(--space-03);
+    font-size: var(--font-12);
     cursor: pointer;
     white-space: nowrap;
   }

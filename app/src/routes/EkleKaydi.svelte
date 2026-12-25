@@ -6,7 +6,8 @@
   import type { AppState } from '../lib/data/store'
   import { deleteRecord, deleteRecords, writeMultiAndCommit } from '../lib/data/store'
   import { derivePositions } from '../lib/data/derive'
-  import { money } from '../lib/settings.svelte'
+  import { money, levhaModu } from '../lib/settings.svelte'
+  import { settings } from '../lib/settings.svelte'
   import EmptyState from '../lib/ui/EmptyState.svelte'
   import SectionHeader from '../lib/ui/SectionHeader.svelte'
   import ManualRecordList from '../lib/ui/ManualRecordList.svelte'
@@ -217,6 +218,14 @@
       deleting = false
     }
   }
+
+  const ACIKLAMA: Record<Kind, string> = {
+    islem: 'Hisse, fon ya da altın alışı ve satışı',
+    nakit: 'Para yatırma, çekme, temettü',
+    transfer: 'Varlığı bir kurumdan diğerine taşıma',
+    kurum: 'Yeni banka ya da aracı kurum',
+    portfoy: 'Yeni portföy tanımlama',
+  }
 </script>
 
 {#if dataset && view && source && store}
@@ -225,9 +234,13 @@
     {#if successMessage}<p class="success">{successMessage}</p>{/if}
     <div class="picker">
       {#each Object.entries(labels) as [k, label]}
-        <button class:active={kind === k} onclick={() => pick(k as Kind)}>{label}</button>
+        <button class:active={kind === k} onclick={() => pick(k as Kind)}>
+          {label}
+          {#if levhaModu()}<small>{ACIKLAMA[k as Kind]}</small>{/if}
+        </button>
       {/each}
     </div>
+    {#if levhaModu()}<h3 class="v3-alt-baslik">Girdiğin kayıtları düzelt</h3>{/if}
     <div class="picker manage-picker">
       {#each Object.entries(manageLabels) as [k, label]}
         <button class:active={manageKind === k} onclick={() => manage(k as Kind)}>{label}</button>
@@ -301,33 +314,33 @@
 
 <style>
   .ekle {
-    padding: 1.25rem 1.25rem 2rem;
+    padding: var(--space-05) var(--space-05) var(--space-07);
     max-width: min(760px, 96vw);
     margin: 0 auto;
   }
   .success {
     color: var(--gain);
-    font-size: 0.85rem;
-    margin: 0.5rem 0 0;
+    font-size: var(--font-14);
+    margin: var(--space-03) 0 0;
   }
   .picker {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
-    margin: 0.5rem 0 0.75rem;
+    gap: var(--space-03);
+    margin: var(--space-03) 0 var(--space-04);
   }
   .manage-picker {
-    margin-bottom: 1.25rem;
+    margin-bottom: var(--space-05);
   }
   .picker button {
     appearance: none;
     border: 1px solid var(--hairline);
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     background: var(--surface);
     color: var(--ink);
     font: inherit;
-    font-size: 0.85rem;
-    padding: 0.5rem 0.9rem;
+    font-size: var(--font-14);
+    padding: var(--space-03) var(--space-05);
     cursor: pointer;
   }
   .picker button.active {
@@ -337,14 +350,14 @@
   .form-area {
     background: var(--surface);
     border: 1px solid var(--hairline);
-    border-radius: 6px;
-    padding: 1rem;
+    border-radius: var(--radius-sm);
+    padding: var(--space-05);
   }
   .confirm-delete {
-    margin-top: 1rem;
-    padding-top: 0.75rem;
+    margin-top: var(--space-05);
+    padding-top: var(--space-04);
     border-top: 1px solid var(--hairline);
-    font-size: 0.85rem;
+    font-size: var(--font-14);
   }
   .confirm-delete .error {
     color: var(--loss);
@@ -352,13 +365,13 @@
   .confirm-delete button {
     appearance: none;
     border: 1px solid var(--hairline);
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     background: var(--surface);
     color: var(--ink);
     font: inherit;
-    padding: 0.4rem 0.8rem;
-    margin-right: 0.5rem;
-    margin-top: 0.4rem;
+    padding: var(--space-03) var(--space-04);
+    margin-right: var(--space-03);
+    margin-top: var(--space-03);
     cursor: pointer;
   }
   .confirm-delete button.danger {

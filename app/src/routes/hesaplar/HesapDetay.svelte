@@ -901,11 +901,11 @@
 
 <style>
   .empty-container {
-    padding: 2rem 1.25rem;
+    padding: var(--space-07) var(--space-05);
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 1rem;
+    gap: var(--space-05);
   }
   .geri-link {
     color: var(--accent-defter);
@@ -913,30 +913,30 @@
     font-weight: 500;
   }
   .page-container {
-    padding: 1.25rem;
+    padding: var(--space-05);
     max-width: 800px;
     margin: 0 auto;
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: var(--space-05);
   }
 
   .hesap-head {
     display: flex;
     align-items: center;
-    gap: 0.85rem;
+    gap: var(--space-04);
     background: var(--surface);
     border: 1px solid var(--hairline);
-    border-radius: 8px;
-    padding: 1rem 1.25rem;
+    border-radius: var(--radius-md);
+    padding: var(--space-05) var(--space-05);
   }
   .geri {
     color: var(--ink-soft);
     text-decoration: none;
-    font-size: 1.6rem;
+    font-size: var(--font-24);
     line-height: 1;
-    padding: 0.1rem 0.4rem;
-    border-radius: 4px;
+    padding: var(--space-01) var(--space-03);
+    border-radius: var(--radius-sm);
     transition: background 0.15s ease;
   }
   .geri:hover {
@@ -946,26 +946,26 @@
   .baslik {
     display: flex;
     flex-direction: column;
-    gap: 0.15rem;
+    gap: var(--space-01);
   }
   .baslik h2 {
     margin: 0;
-    font-size: 1.15rem;
+    font-size: var(--font-18);
     font-weight: 600;
     display: flex;
     align-items: center;
-    gap: 0.4rem;
+    gap: var(--space-03);
   }
   .simge {
-    font-size: 1.1rem;
+    font-size: var(--font-18);
   }
   .tur {
-    font-size: 0.78rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
   }
   .bakiye {
     margin-left: auto;
-    font-size: 1.25rem;
+    font-size: var(--font-20);
     font-weight: 600;
     font-family: var(--font-num);
   }
@@ -974,7 +974,7 @@
     margin-left: auto;
     display: grid;
     grid-template-columns: 100px 100px;
-    gap: 0.5rem;
+    gap: var(--space-03);
     text-align: right;
   }
   .kolon {
@@ -983,64 +983,64 @@
   }
   .kolon em {
     font-style: normal;
-    font-size: 0.7rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
     text-transform: uppercase;
     letter-spacing: 0.04em;
   }
   .toplam {
     grid-column: 1 / span 2;
-    font-size: 0.75rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
-    margin-top: 0.15rem;
+    margin-top: var(--space-01);
   }
 
   /* Form modal */
   .form-modal {
-    margin-bottom: 0.5rem;
+    margin-bottom: var(--space-03);
   }
 
   /* Delete confirmation */
   .confirm-delete {
     background: var(--surface);
     border: 1px solid var(--loss);
-    border-radius: 8px;
-    padding: 1rem 1.25rem;
+    border-radius: var(--radius-md);
+    padding: var(--space-05) var(--space-05);
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: var(--space-04);
   }
   .confirm-delete p {
     margin: 0;
-    font-size: 0.9rem;
+    font-size: var(--font-14);
     color: var(--ink);
   }
   .confirm-delete .error {
     color: var(--loss);
-    font-size: 0.82rem;
+    font-size: var(--font-14);
     margin: 0;
   }
   .confirm-actions {
     display: flex;
-    gap: 0.5rem;
+    gap: var(--space-03);
     justify-content: flex-end;
   }
   .btn-secondary {
-    padding: 0.4rem 0.85rem;
+    padding: var(--space-03) var(--space-04);
     background: var(--surface-2);
     border: 1px solid var(--hairline);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     color: var(--ink);
-    font-size: 0.82rem;
+    font-size: var(--font-14);
     cursor: pointer;
   }
   .btn-danger {
-    padding: 0.4rem 0.85rem;
+    padding: var(--space-03) var(--space-04);
     background: var(--loss);
     border: 1px solid var(--loss);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     color: #fff;
-    font-size: 0.82rem;
+    font-size: var(--font-14);
     font-weight: 600;
     cursor: pointer;
   }
@@ -1055,20 +1055,20 @@
     justify-content: space-around;
     background: var(--surface);
     border: 1px solid var(--hairline);
-    border-radius: 8px;
-    padding: 0.75rem 1rem;
-    font-size: 0.85rem;
+    border-radius: var(--radius-md);
+    padding: var(--space-04) var(--space-05);
+    font-size: var(--font-14);
     color: var(--ink-soft);
   }
   .ay-toplam b {
     color: var(--ink);
-    margin-left: 0.35rem;
+    margin-left: var(--space-02);
     font-family: var(--font-num);
   }
 
   .dipnot {
     margin: 0;
-    font-size: 0.78rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
     font-style: italic;
   }
@@ -1076,13 +1076,13 @@
   .gun-rozeti {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
+    gap: var(--space-02);
     background: var(--surface);
     border: 1px solid var(--accent-defter);
     color: var(--accent-defter);
-    border-radius: 999px;
-    padding: 0.3rem 0.75rem;
-    font-size: 0.82rem;
+    border-radius: var(--radius-full);
+    padding: var(--space-02) var(--space-04);
+    font-size: var(--font-14);
     font-weight: 600;
     cursor: pointer;
     align-self: flex-start;
@@ -1090,10 +1090,10 @@
 
   .bos {
     margin: 0;
-    padding: 1.5rem 0;
+    padding: var(--space-06) 0;
     text-align: center;
     color: var(--ink-soft);
-    font-size: 0.88rem;
+    font-size: var(--font-14);
   }
 
   .hareketler {
@@ -1102,14 +1102,14 @@
     padding: 0;
     background: var(--surface);
     border: 1px solid var(--hairline);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     overflow: hidden;
   }
   .hareket {
     display: flex;
     align-items: center;
-    gap: 0.85rem;
-    padding: 0.7rem 1rem;
+    gap: var(--space-04);
+    padding: var(--space-04) var(--space-05);
     border-bottom: 1px solid var(--hairline);
   }
   .hareket:last-child {
@@ -1125,7 +1125,7 @@
   }
   .inline-edit-item,
   .inline-delete-item {
-    padding: 0.25rem 0.75rem 0.75rem;
+    padding: var(--space-02) var(--space-04) var(--space-04);
     background: var(--surface-2);
     border-bottom: 1px solid var(--hairline);
     list-style: none;
@@ -1134,21 +1134,21 @@
     background: var(--surface);
     border: 1px solid var(--hairline);
     border-left: 3px solid var(--accent-defter, #c9a86a);
-    border-radius: 6px;
-    padding: 1rem 1.25rem;
-    margin: 0.25rem 0 0.5rem;
+    border-radius: var(--radius-sm);
+    padding: var(--space-05) var(--space-05);
+    margin: var(--space-02) 0 var(--space-03);
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
   }
   .inline-box-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 0.75rem;
-    padding-bottom: 0.4rem;
+    margin-bottom: var(--space-04);
+    padding-bottom: var(--space-03);
     border-bottom: 1px solid var(--hairline);
   }
   .inline-box-title {
-    font-size: 0.88rem;
+    font-size: var(--font-14);
     color: var(--ink-soft);
   }
   .inline-box-title strong {
@@ -1159,10 +1159,10 @@
     background: none;
     border: none;
     color: var(--ink-soft);
-    font-size: 1.1rem;
+    font-size: var(--font-18);
     cursor: pointer;
-    padding: 0.1rem 0.4rem;
-    border-radius: 4px;
+    padding: var(--space-01) var(--space-03);
+    border-radius: var(--radius-sm);
     line-height: 1;
   }
   .inline-close:hover {
@@ -1173,7 +1173,7 @@
     opacity: 0.6;
   }
   .tarih {
-    font-size: 0.8rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
     font-family: var(--font-num);
     width: 38px;
@@ -1181,18 +1181,18 @@
   }
   .ad {
     flex: 1;
-    font-size: 0.88rem;
+    font-size: var(--font-14);
     display: flex;
     align-items: center;
-    gap: 0.4rem;
+    gap: var(--space-03);
     flex-wrap: wrap;
   }
   .rozet {
-    font-size: 0.7rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
     background: var(--surface-2);
-    padding: 0.1rem 0.4rem;
-    border-radius: 4px;
+    padding: var(--space-01) var(--space-03);
+    border-radius: var(--radius-sm);
   }
   .rozet.kaynak {
     color: var(--accent-defter);
@@ -1202,7 +1202,7 @@
   }
   .tutar {
     font-family: var(--font-num);
-    font-size: 0.92rem;
+    font-size: var(--font-14);
     font-weight: 600;
     text-align: right;
   }
@@ -1210,17 +1210,17 @@
   .hareket-islemler {
     display: flex;
     align-items: center;
-    gap: 0.25rem;
-    margin-left: 0.5rem;
+    gap: var(--space-02);
+    margin-left: var(--space-03);
   }
   .btn-icon {
     background: transparent;
     border: 0;
     color: var(--ink-soft);
-    padding: 0.2rem 0.35rem;
-    font-size: 0.9rem;
+    padding: var(--space-02) var(--space-02);
+    font-size: var(--font-14);
     cursor: pointer;
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     transition: background 0.15s ease, color 0.15s ease;
   }
   .btn-icon:hover:not(:disabled) {
@@ -1245,19 +1245,19 @@
   /* Actions */
   .eylemler {
     display: flex;
-    gap: 0.6rem;
+    gap: var(--space-03);
     flex-wrap: wrap;
-    margin: 0.5rem 0 0.75rem;
+    margin: var(--space-03) 0 var(--space-04);
   }
   .eylemler button {
     flex: 1;
     min-width: 130px;
-    padding: 0.65rem 0.85rem;
+    padding: var(--space-04) var(--space-04);
     background: var(--surface);
     border: 1px solid var(--hairline);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     color: var(--ink);
-    font-size: 0.85rem;
+    font-size: var(--font-14);
     font-weight: 500;
     cursor: pointer;
     transition: background 0.15s ease, border-color 0.15s ease;
@@ -1271,13 +1271,13 @@
     cursor: not-allowed;
   }
   .drive-notice {
-    font-size: 0.78rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
   }
 
   .head-edit {
-    font-size: 0.9rem;
-    margin-left: 0.5rem;
+    font-size: var(--font-14);
+    margin-left: var(--space-03);
     opacity: 0.7;
     cursor: pointer;
     vertical-align: middle;
@@ -1288,11 +1288,11 @@
 
   .due-tag {
     display: block;
-    font-size: 0.68rem;
+    font-size: var(--font-12);
     font-weight: 500;
     color: var(--loss);
     font-family: var(--font-num);
-    margin-top: 0.1rem;
+    margin-top: var(--space-01);
   }
   .due-tag.muted {
     color: var(--ink-soft);
@@ -1301,23 +1301,23 @@
   .gorunum-seg-row {
     display: flex;
     justify-content: flex-start;
-    margin: 0.25rem 0 0.5rem;
+    margin: var(--space-02) 0 var(--space-03);
   }
   .seg {
     display: inline-flex;
     background: var(--surface-2);
-    border-radius: 6px;
-    padding: 2px;
+    border-radius: var(--radius-sm);
+    padding: var(--space-01);
     border: 1px solid var(--hairline);
   }
   .seg button {
-    padding: 0.35rem 0.75rem;
-    font-size: 0.8rem;
+    padding: var(--space-02) var(--space-04);
+    font-size: var(--font-12);
     font-weight: 500;
     border: none;
     background: transparent;
     color: var(--ink-soft);
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     cursor: pointer;
     transition: all 0.15s ease;
   }
@@ -1330,17 +1330,17 @@
 
   .ekstre-secici {
     display: flex;
-    gap: 0.5rem;
+    gap: var(--space-03);
     overflow-x: auto;
-    padding-bottom: 0.25rem;
+    padding-bottom: var(--space-02);
   }
   .ekstre-tab {
     flex: 1;
     min-width: 140px;
-    padding: 0.6rem 0.75rem;
+    padding: var(--space-03) var(--space-04);
     background: var(--surface);
     border: 1px solid var(--hairline);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     text-align: left;
     cursor: pointer;
     transition: all 0.15s ease;
@@ -1354,71 +1354,71 @@
     box-shadow: 0 0 0 1px var(--accent-defter);
   }
   .tab-title {
-    font-size: 0.82rem;
+    font-size: var(--font-14);
     font-weight: 600;
     color: var(--ink);
   }
   .tab-sub {
-    font-size: 0.7rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
-    margin-top: 0.15rem;
+    margin-top: var(--space-01);
     font-family: var(--font-num);
   }
   .tab-amount {
-    font-size: 0.95rem;
+    font-size: var(--font-16);
     font-weight: 600;
-    margin-top: 0.35rem;
+    margin-top: var(--space-02);
   }
 
   .ekstre-ozet-karti {
     background: var(--surface);
     border: 1px solid var(--hairline);
-    border-radius: 8px;
-    padding: 0.85rem 1rem;
+    border-radius: var(--radius-md);
+    padding: var(--space-04) var(--space-05);
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: var(--space-04);
   }
   .ozet-ust {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--space-03);
     flex-wrap: wrap;
   }
   .ozet-tarihler {
     display: flex;
     align-items: center;
-    gap: 0.6rem;
+    gap: var(--space-03);
     flex-wrap: wrap;
   }
   .ozet-etiket {
     font-weight: 600;
-    font-size: 0.92rem;
+    font-size: var(--font-14);
     color: var(--ink);
   }
   .tarih-araligi {
-    font-size: 0.78rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
     font-family: var(--font-num);
   }
   .son-odeme-badge {
-    font-size: 0.75rem;
+    font-size: var(--font-12);
     background: rgba(220, 53, 69, 0.1);
     color: var(--loss);
-    padding: 0.15rem 0.5rem;
-    border-radius: 4px;
+    padding: var(--space-01) var(--space-03);
+    border-radius: var(--radius-sm);
     font-family: var(--font-num);
   }
   .btn-copy {
-    padding: 0.35rem 0.7rem;
+    padding: var(--space-02) var(--space-04);
     min-inline-size: 24px;
     min-block-size: 24px;
-    font-size: 0.78rem;
+    font-size: var(--font-12);
     font-weight: 500;
     background: var(--surface-2);
     border: 1px solid var(--hairline);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     color: var(--ink);
     cursor: pointer;
     transition: all 0.15s ease;
@@ -1449,52 +1449,52 @@
   .kisi-dagilimi {
     display: flex;
     flex-direction: column;
-    gap: 0.45rem;
+    gap: var(--space-03);
     background: var(--surface-2);
-    padding: 0.55rem 0.75rem;
-    border-radius: 6px;
+    padding: var(--space-03) var(--space-04);
+    border-radius: var(--radius-sm);
   }
   .dagilim-ust {
     display: flex;
     justify-content: space-between;
     align-items: center;
     width: 100%;
-    gap: 0.5rem;
+    gap: var(--space-03);
   }
   .dagilim-baslik {
-    font-size: 0.75rem;
+    font-size: var(--font-12);
     font-weight: 600;
     color: var(--ink-soft);
   }
   .dagilim-ipucu {
-    font-size: 0.72rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
   }
   .btn-filtre-temizle {
     min-block-size: 24px;
-    padding: 0.15rem 0.55rem;
-    font-size: 0.72rem;
+    padding: var(--space-01) var(--space-03);
+    font-size: var(--font-12);
     font-weight: 600;
     background: var(--surface);
     border: 1px solid var(--accent-defter);
-    border-radius: 999px;
+    border-radius: var(--radius-full);
     color: var(--accent-defter);
     cursor: pointer;
   }
   .kisi-etiketler {
     display: flex;
-    gap: 0.5rem;
+    gap: var(--space-03);
     flex-wrap: wrap;
   }
   .kisi-badge {
     display: flex;
     flex-direction: column;
-    gap: 0.2rem;
-    font-size: 0.78rem;
+    gap: var(--space-02);
+    font-size: var(--font-12);
     color: var(--ink);
     background: var(--surface);
-    padding: 0.35rem 0.65rem;
-    border-radius: 6px;
+    padding: var(--space-02) var(--space-04);
+    border-radius: var(--radius-sm);
     border: 1px solid var(--hairline);
     min-width: 170px;
     transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
@@ -1509,18 +1509,18 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--space-03);
   }
   .kisi-filter-btn {
     background: transparent;
     border: none;
-    padding: 0.1rem 0.2rem;
+    padding: var(--space-01) var(--space-02);
     margin: 0;
     text-align: left;
     font: inherit;
     color: inherit;
     cursor: pointer;
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     min-block-size: 24px;
   }
   .kisi-filter-btn:hover {
@@ -1529,18 +1529,18 @@
   .kisi-badge-actions {
     display: inline-flex;
     align-items: center;
-    gap: 0.3rem;
+    gap: var(--space-02);
     flex-shrink: 0;
   }
   .btn-kisi-kopyala {
     background: var(--surface-2);
     border: 1px solid var(--hairline);
     color: var(--ink);
-    font-size: 0.75rem;
-    padding: 0.15rem 0.4rem;
+    font-size: var(--font-12);
+    padding: var(--space-01) var(--space-03);
     min-inline-size: 24px;
     min-block-size: 24px;
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     cursor: pointer;
     display: inline-flex;
     align-items: center;
@@ -1555,12 +1555,12 @@
     background: var(--surface-2);
     border: 1px solid var(--hairline);
     color: var(--ink);
-    font-size: 0.7rem;
+    font-size: var(--font-12);
     font-weight: 600;
-    padding: 0.15rem 0.45rem;
+    padding: var(--space-01) var(--space-03);
     min-inline-size: 24px;
     min-block-size: 24px;
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     cursor: pointer;
     display: inline-flex;
     align-items: center;
@@ -1596,8 +1596,8 @@
   .kisi-badge-sub {
     display: flex;
     align-items: center;
-    gap: 0.35rem;
-    font-size: 0.74rem;
+    gap: var(--space-02);
+    font-size: var(--font-12);
     color: var(--ink-soft);
   }
   .kisi-badge-sub b.gain {
@@ -1606,7 +1606,7 @@
     font-family: var(--font-num);
   }
   .kisi-kalan {
-    font-size: 0.72rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
   }
   .kisi-kalan b.loss {
@@ -1616,27 +1616,41 @@
   .kisi-tamam {
     color: var(--gain);
     font-weight: 600;
-    font-size: 0.72rem;
+    font-size: var(--font-12);
   }
 
   .ekstre-rakamlar {
     display: flex;
-    gap: 1.5rem;
-    padding-top: 0.35rem;
+    gap: var(--space-06);
+    padding-top: var(--space-02);
     border-top: 1px dashed var(--hairline);
   }
   .rakam-kutu {
     display: flex;
     flex-direction: column;
-    gap: 0.15rem;
+    gap: var(--space-01);
   }
   .rakam-kutu span {
-    font-size: 0.72rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
     text-transform: uppercase;
     letter-spacing: 0.03em;
   }
   .rakam-kutu b {
-    font-size: 0.95rem;
+    font-size: var(--font-16);
+  }
+  @media (max-width: 671px) {
+    .hesap-head {
+      flex-wrap: wrap;
+    }
+    .kart-figurler {
+      width: 100%;
+      margin-left: 0;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      text-align: left;
+    }
+    .baslik {
+      min-width: 0;
+    }
   }
 </style>

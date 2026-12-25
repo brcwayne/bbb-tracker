@@ -156,52 +156,52 @@
   .level-editor {
     background: var(--surface);
     border: 1px solid var(--hairline);
-    border-radius: 6px;
-    padding: 0.6rem 0.85rem;
-    margin: 0.75rem 0;
+    border-radius: var(--radius-sm);
+    padding: var(--space-03) var(--space-04);
+    margin: var(--space-04) 0;
   }
   .header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 0.4rem;
-    font-size: 0.8125rem;
+    margin-bottom: var(--space-03);
+    font-size: var(--font-12);
   }
   .updated-time {
     color: var(--ink-soft);
-    font-size: 0.75rem;
+    font-size: var(--font-12);
   }
   .inputs {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
+    gap: var(--space-04);
     align-items: flex-end;
   }
   label {
     display: flex;
     flex-direction: column;
-    gap: 0.2rem;
-    font-size: 0.75rem;
+    gap: var(--space-02);
+    font-size: var(--font-12);
     color: var(--ink-soft);
   }
   input {
     width: 6.5rem;
-    padding: 0.25rem 0.4rem;
+    padding: var(--space-02) var(--space-03);
     border: 1px solid var(--hairline);
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     background: var(--surface-2, var(--bg));
     color: var(--ink);
     font: inherit;
-    font-size: 0.8125rem;
+    font-size: var(--font-12);
   }
   .save-btn {
-    padding: 0.3rem 0.75rem;
+    padding: var(--space-02) var(--space-04);
     border: 1px solid var(--hairline);
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     background: var(--surface-2, var(--bg));
     color: var(--ink);
     font: inherit;
-    font-size: 0.8125rem;
+    font-size: var(--font-12);
     cursor: pointer;
     font-weight: 500;
   }
@@ -210,8 +210,8 @@
   }
   .msg {
     display: inline-block;
-    margin-top: 0.35rem;
-    font-size: 0.75rem;
+    margin-top: var(--space-02);
+    font-size: var(--font-12);
   }
   .msg.success {
     color: var(--gain);

@@ -6,8 +6,9 @@
   import { accountGroups, netWorthBand } from '../../lib/data/accounts'
   import type { AccountRow } from '../../lib/data/accounts'
   import { fmtCurrency, todayLocalIso } from '../../lib/format'
-  import { settings } from '../../lib/settings.svelte'
+  import { settings, levhaModu } from '../../lib/settings.svelte'
   import EmptyState from '../../lib/ui/EmptyState.svelte'
+  import Plaka from '../../lib/v3/Plaka.svelte'
   import HesapFormu from './HesapFormu.svelte'
   import TransferFormu from './TransferFormu.svelte'
 
@@ -33,7 +34,7 @@
   let qHesap = $state('')
   let activeGroupFilter = $state<string>('ALL')
 
-  const isV2 = $derived(Boolean((settings as any)?.uiMode === 'v2'))
+  const isV2 = $derived(Boolean(settings.uiMode !== 'classic'))
 
   const accounts = $derived(dataset?.personalAccounts ?? [])
   const groups = $derived(
@@ -66,6 +67,33 @@
     return res
   })
   const band = $derived(netWorthBand(groups))
+  // V3: para birimi başına bir varlık, bir borç haritası; süzgeçlere uyar.
+  const haritalar = $derived.by(() => {
+    const satirlar = visibleGroups.flatMap((g) => g.satirlar.map((r) => ({ ...r, tur: g.tur })))
+    return [...new Set(satirlar.map((r) => r.paraBirimi))].sort().flatMap((para) =>
+      (
+        [
+          [1, 'Paran nerede', 300],
+          [-1, 'Borçların', 170],
+        ] as const
+      )
+        .map(([yon, baslik, yukseklik]) => ({
+          key: `${yon}:${para}`,
+          baslik: `${baslik} (${para})`,
+          yukseklik,
+          dilimler: satirlar
+            .filter((r) => r.paraBirimi === para && r.bakiye * yon > 0.005)
+            .map((r) => ({
+              key: r.kod,
+              ad: r.ad,
+              deger: r.bakiye * yon,
+              yazi: fmtCurrency(r.bakiye, para),
+              renk: yon < 0 ? 4 : r.tur === 'NAKIT' ? 3 : r.tur === 'KISI' ? 2 : 1,
+            })),
+        }))
+        .filter((h) => h.dilimler.length),
+    )
+  })
   const paralar = $derived(Object.keys(band).sort())
 
   const fmt = (v: number, para: string) => fmtCurrency(v, para)
@@ -113,7 +141,7 @@
   }
 </script>
 
-<div class="page-container" class:v2-mode={(settings as any)?.uiMode === 'v2'}>
+<div class="page-container" class:v2-mode={settings.uiMode !== 'classic'}>
   <header class="hesaplar-head">
     <h2>Hesaplar</h2>
     <div class="head-actions">
@@ -198,7 +226,19 @@
       {/each}
     </section>
 
-    {#if (settings as any)?.uiMode === 'v2'}
+    {#if levhaModu()}
+      {#each haritalar as h (h.key)}
+        <h3 class="v3-alt-baslik">{h.baslik}</h3>
+        <Plaka
+          etiket={h.baslik}
+          yukseklik={h.yukseklik}
+          dilimler={h.dilimler}
+          sec={(kod) => (location.hash = `#/h/hesap/${encodeURIComponent(kod)}`)}
+        />
+      {/each}
+    {/if}
+
+    {#if settings.uiMode !== 'classic'}
       <div class="v2-net-worth-enhancement">
         {#each paralar as para}
           {@const v = band[para].varliklar}
@@ -404,15 +444,15 @@
 
 <style>
   .empty-container {
-    padding: 2rem 1.25rem;
+    padding: var(--space-07) var(--space-05);
   }
   .page-container {
-    padding: 1.25rem;
+    padding: var(--space-05);
     max-width: 800px;
     margin: 0 auto;
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
+    gap: var(--space-05);
   }
 
   .hesaplar-head {
@@ -422,12 +462,12 @@
   }
   .hesaplar-head h2 {
     margin: 0;
-    font-size: 1.3rem;
+    font-size: var(--font-20);
     font-weight: 600;
   }
   .head-actions {
     display: flex;
-    gap: 0.5rem;
+    gap: var(--space-03);
   }
   .head-btn {
     width: 2.2rem;
@@ -438,8 +478,8 @@
     background: var(--surface);
     border: 1px solid var(--hairline);
     color: var(--ink);
-    border-radius: 6px;
-    font-size: 1.1rem;
+    border-radius: var(--radius-sm);
+    font-size: var(--font-18);
     cursor: pointer;
     transition: all 0.15s ease;
   }
@@ -460,8 +500,8 @@
   .form-modal {
     background: var(--surface);
     border: 1px solid var(--hairline);
-    border-radius: 8px;
-    padding: 1.25rem;
+    border-radius: var(--radius-md);
+    padding: var(--space-05);
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
   }
 
@@ -469,18 +509,18 @@
   .band {
     background: var(--surface);
     border: 1px solid var(--hairline);
-    border-radius: 8px;
-    padding: 0.9rem 1.25rem;
+    border-radius: var(--radius-md);
+    padding: var(--space-05) var(--space-05);
   }
   .band-head {
     display: grid;
     grid-template-columns: 1fr 1fr 1fr;
     text-align: right;
-    font-size: 0.72rem;
+    font-size: var(--font-12);
     text-transform: uppercase;
     letter-spacing: 0.05em;
     color: var(--ink-soft);
-    padding-bottom: 0.45rem;
+    padding-bottom: var(--space-03);
     border-bottom: 1px solid var(--hairline);
   }
   .band-row {
@@ -488,9 +528,9 @@
     grid-template-columns: 1fr 1fr 1fr;
     text-align: right;
     font-family: var(--font-num);
-    font-size: 1rem;
+    font-size: var(--font-16);
     font-weight: 600;
-    padding-top: 0.55rem;
+    padding-top: var(--space-03);
     align-items: baseline;
   }
   .gain {
@@ -504,24 +544,24 @@
   .group {
     background: var(--surface);
     border: 1px solid var(--hairline);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     overflow: hidden;
   }
   .group-head {
     display: grid;
     grid-template-columns: 1fr auto;
     align-items: center;
-    padding: 0.75rem 1rem;
+    padding: var(--space-04) var(--space-05);
     background: var(--surface-2);
     border-bottom: 1px solid var(--hairline);
-    gap: 0.75rem;
+    gap: var(--space-04);
   }
   .group[data-group='KREDI_KARTI'] .group-head {
     grid-template-columns: 1fr 115px 115px;
   }
   .group-head h3 {
     margin: 0;
-    font-size: 0.84rem;
+    font-size: var(--font-14);
     font-weight: 600;
     color: var(--ink);
     text-transform: uppercase;
@@ -529,7 +569,7 @@
   }
   .col-caption {
     text-align: right;
-    font-size: 0.72rem;
+    font-size: var(--font-12);
     text-transform: uppercase;
     letter-spacing: 0.05em;
     color: var(--ink-soft);
@@ -537,7 +577,7 @@
   }
   .group-total {
     font-family: var(--font-num);
-    font-size: 0.88rem;
+    font-size: var(--font-14);
     font-weight: 600;
     color: var(--ink);
     text-align: right;
@@ -561,8 +601,8 @@
     border: none;
     border-left: 1px solid var(--hairline);
     color: var(--ink-soft);
-    padding: 0 1rem;
-    font-size: 1rem;
+    padding: 0 var(--space-05);
+    font-size: var(--font-16);
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -579,11 +619,11 @@
     grid-template-columns: 1fr auto;
     align-items: center;
     min-height: 48px;
-    padding: 0.7rem 1rem;
+    padding: var(--space-04) var(--space-05);
     color: inherit;
     text-decoration: none;
     transition: background 0.15s ease;
-    gap: 0.75rem;
+    gap: var(--space-04);
   }
   .row:hover {
     background: var(--row-hover);
@@ -604,8 +644,8 @@
     white-space: nowrap;
   }
   .simge {
-    margin-right: 0.5rem;
-    font-size: 1.05rem;
+    margin-right: var(--space-03);
+    font-size: var(--font-16);
     line-height: 1;
   }
   .row-figures {
@@ -615,16 +655,16 @@
     text-align: right;
   }
   .sub {
-    font-size: 0.75rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
-    margin-top: 0.15rem;
+    margin-top: var(--space-01);
     font-weight: 400;
   }
   .num {
     font-family: var(--font-num);
     font-variant-numeric: tabular-nums;
     text-align: right;
-    font-size: 0.95rem;
+    font-size: var(--font-16);
     font-weight: 600;
   }
 
@@ -632,13 +672,13 @@
   .pasif-toggle {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
-    font-size: 0.84rem;
+    gap: var(--space-03);
+    font-size: var(--font-14);
     color: var(--ink-soft);
     cursor: pointer;
     user-select: none;
     align-self: flex-start;
-    margin-top: 0.25rem;
+    margin-top: var(--space-02);
   }
   .pasif-toggle input[type='checkbox'] {
     cursor: pointer;
@@ -657,19 +697,19 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 0.6rem 1rem;
+    padding: var(--space-03) var(--space-05);
     background: rgba(125, 125, 125, 0.06);
     border-bottom: 1px solid var(--hairline);
-    font-size: 0.9rem;
+    font-size: var(--font-14);
   }
   .bank-name {
     display: flex;
     align-items: center;
-    gap: 0.4rem;
+    gap: var(--space-03);
     font-weight: 600;
   }
   .bank-total {
-    font-size: 0.88rem;
+    font-size: var(--font-14);
     font-weight: 600;
   }
   .bank-subrows {
@@ -677,15 +717,15 @@
     flex-direction: column;
   }
   .row-wrapper.sub-row {
-    padding-left: 0.75rem;
+    padding-left: var(--space-04);
     background: transparent;
   }
   .currency-tag {
-    font-size: 0.72rem;
+    font-size: var(--font-12);
     background: var(--hairline);
-    padding: 0.1rem 0.4rem;
-    border-radius: 4px;
-    margin-left: 0.45rem;
+    padding: var(--space-01) var(--space-03);
+    border-radius: var(--radius-sm);
+    margin-left: var(--space-03);
     color: var(--ink-soft);
     font-weight: 600;
   }
@@ -696,26 +736,26 @@
   .v2-net-worth-enhancement {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
-    margin-top: -0.25rem;
+    gap: var(--space-05);
+    margin-top: calc(-1 * var(--space-02));
   }
   .v2-ratio-bar-box {
     background: var(--surface, #12141a);
     border: 1px solid var(--hairline, rgba(255, 255, 255, 0.08));
-    border-radius: 14px;
-    padding: 0.9rem 1.2rem;
+    border-radius: var(--radius-lg);
+    padding: var(--space-05) var(--space-05);
     display: flex;
     flex-direction: column;
-    gap: 0.55rem;
+    gap: var(--space-03);
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
   }
   .v2-ratio-labels {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    font-size: 0.88rem;
+    font-size: var(--font-14);
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: var(--space-03);
   }
   .v2-ratio-title {
     color: var(--ink-soft);
@@ -725,7 +765,7 @@
   .v2-ratio-stats {
     display: flex;
     align-items: center;
-    gap: 0.45rem;
+    gap: var(--space-03);
     font-family: var(--font-num);
     font-weight: 700;
   }
@@ -743,7 +783,7 @@
     width: 100%;
     height: 10px;
     background: rgba(255, 255, 255, 0.08);
-    border-radius: 9999px;
+    border-radius: var(--radius-full);
     overflow: hidden;
     display: flex;
   }
@@ -761,11 +801,11 @@
   .v2-hesap-toolbar {
     display: flex;
     flex-direction: column;
-    gap: 0.85rem;
+    gap: var(--space-04);
     background: var(--surface, #12141a);
     border: 1px solid var(--hairline, rgba(255, 255, 255, 0.08));
-    border-radius: 14px;
-    padding: 1rem 1.25rem;
+    border-radius: var(--radius-lg);
+    padding: var(--space-05) var(--space-05);
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
   }
   .v2-search-wrapper {
@@ -777,18 +817,18 @@
   .v2-search-icon {
     position: absolute;
     left: 0.8rem;
-    font-size: 0.95rem;
+    font-size: var(--font-16);
     opacity: 0.6;
     pointer-events: none;
   }
   .v2-search-input {
     width: 100%;
-    padding: 0.6rem 2.2rem 0.6rem 2.4rem;
+    padding: var(--space-03) var(--space-07) var(--space-03) var(--space-08);
     background: var(--surface-2, #181b22);
     border: 1px solid var(--hairline, rgba(255, 255, 255, 0.08));
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     color: var(--ink);
-    font-size: 0.95rem;
+    font-size: var(--font-16);
     outline: none;
     transition: all 0.18s ease;
   }
@@ -804,8 +844,8 @@
     border: none;
     color: var(--ink-soft);
     cursor: pointer;
-    font-size: 0.88rem;
-    padding: 0.2rem 0.4rem;
+    font-size: var(--font-14);
+    padding: var(--space-02) var(--space-03);
   }
   .v2-clear-btn:hover {
     color: var(--ink);
@@ -813,7 +853,7 @@
   .v2-group-pills {
     display: flex;
     align-items: center;
-    gap: 0.55rem;
+    gap: var(--space-03);
     flex-wrap: wrap;
   }
   .v2-filter-pill {
@@ -821,9 +861,9 @@
     background: var(--surface-2, #181b22);
     border: 1px solid var(--hairline, rgba(255, 255, 255, 0.08));
     color: var(--ink-soft);
-    padding: 0.4rem 0.9rem;
-    border-radius: 9999px;
-    font-size: 0.88rem;
+    padding: var(--space-03) var(--space-05);
+    border-radius: var(--radius-full);
+    font-size: var(--font-14);
     font-weight: 600;
     cursor: pointer;
     transition: all 0.18s ease;
@@ -844,28 +884,28 @@
   /* .page-container.v2-mode specific overrides */
   .page-container.v2-mode {
     max-width: 880px;
-    gap: 1.5rem;
-    padding: 1.5rem;
+    gap: var(--space-06);
+    padding: var(--space-06);
   }
   .page-container.v2-mode .band {
-    border-radius: 16px;
-    padding: 1.25rem 1.5rem;
+    border-radius: var(--radius-lg);
+    padding: var(--space-05) var(--space-06);
     background: var(--surface);
     border: 1px solid rgba(245, 158, 11, 0.25);
     box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
   }
   .page-container.v2-mode .band-head {
-    font-size: 0.82rem;
+    font-size: var(--font-14);
     font-weight: 700;
     letter-spacing: 0.06em;
-    padding-bottom: 0.6rem;
+    padding-bottom: var(--space-03);
   }
   .page-container.v2-mode .band-row {
-    font-size: 1.25rem;
-    padding-top: 0.65rem;
+    font-size: var(--font-20);
+    padding-top: var(--space-04);
   }
   .page-container.v2-mode .group {
-    border-radius: 16px;
+    border-radius: var(--radius-lg);
     border: 1px solid rgba(255, 255, 255, 0.08);
     box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
     overflow: hidden;
@@ -876,45 +916,69 @@
     box-shadow: 0 10px 32px rgba(0, 0, 0, 0.36);
   }
   .page-container.v2-mode .group-head {
-    padding: 0.95rem 1.35rem;
+    padding: var(--space-05) var(--space-06);
   }
   .page-container.v2-mode .group-head h3 {
-    font-size: 0.95rem;
+    font-size: var(--font-16);
     letter-spacing: 0.06em;
     font-weight: 700;
   }
   .page-container.v2-mode .group-total {
-    font-size: 1.05rem;
+    font-size: var(--font-16);
   }
   .page-container.v2-mode .bank-group-head {
-    padding: 0.85rem 1.35rem;
-    font-size: 1.02rem;
+    padding: var(--space-04) var(--space-06);
+    font-size: var(--font-16);
   }
   .page-container.v2-mode .bank-name {
-    font-size: 1.08rem;
+    font-size: var(--font-18);
     font-weight: 700;
   }
   .page-container.v2-mode .bank-total {
-    font-size: 1.05rem;
+    font-size: var(--font-16);
   }
   .page-container.v2-mode .row {
     min-height: 60px;
-    font-size: 1.05rem;
-    padding: 0.85rem 1.35rem;
+    font-size: var(--font-16);
+    padding: var(--space-04) var(--space-06);
   }
   .page-container.v2-mode .row-name {
-    font-size: 1.05rem;
+    font-size: var(--font-16);
     font-weight: 600;
   }
   .page-container.v2-mode .num {
-    font-size: 1.15rem;
+    font-size: var(--font-18);
   }
   .page-container.v2-mode .sub {
-    font-size: 0.9rem;
-    margin-top: 0.25rem;
+    font-size: var(--font-14);
+    margin-top: var(--space-02);
   }
   .page-container.v2-mode .currency-tag {
-    font-size: 0.82rem;
-    padding: 0.15rem 0.5rem;
+    font-size: var(--font-14);
+    padding: var(--space-01) var(--space-03);
+  }
+  @media (max-width: 671px) {
+    /* Telefonda toplamlar yan çevrilir: satırlar Varlıklar/Borçlar/Toplam, sütunlar para birimi.
+       Üç sütunlu dizilişte büyük tutarlar birbirine biniyordu. */
+    .band {
+      display: grid;
+      grid-auto-flow: column;
+      grid-template-rows: repeat(3, auto);
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-03);
+      padding: var(--space-04);
+    }
+    .band-head,
+    .band-row {
+      display: contents;
+    }
+    .band-row > span {
+      font-size: var(--font-14);
+      white-space: nowrap;
+    }
+    .group[data-group='KREDI_KARTI'] .group-head {
+      grid-template-columns: minmax(0, 1fr) auto auto;
+    }
   }
 </style>

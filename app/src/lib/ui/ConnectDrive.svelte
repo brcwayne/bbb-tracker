@@ -53,7 +53,7 @@
     background: transparent;
     border: 1px solid var(--hairline, #30363d);
     color: var(--ink-soft, #8b949e);
-    margin-top: 0.5rem;
+    margin-top: var(--space-03);
   }
 
   .connect {
@@ -62,7 +62,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 1.5rem;
+    padding: var(--space-06);
     background: var(--surface);
   }
   .card {
@@ -70,23 +70,23 @@
     text-align: center;
   }
   h1 {
-    margin: 0 0 0.5rem;
-    font-size: 1.25rem;
+    margin: 0 0 var(--space-03);
+    font-size: var(--font-20);
     color: var(--ink);
   }
   p {
-    margin: 0 0 1.25rem;
+    margin: 0 0 var(--space-05);
     color: var(--ink-soft);
-    font-size: 0.9rem;
+    font-size: var(--font-14);
     line-height: 1.5;
   }
   code {
     font-family: var(--font-num);
   }
   .btn {
-    padding: 0.6rem 1.1rem;
+    padding: var(--space-03) var(--space-05);
     border: 1px solid var(--gold);
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     background: var(--gold);
     color: #1a1400;
     font: inherit;
@@ -98,8 +98,8 @@
     cursor: default;
   }
   .err {
-    margin: 1rem 0 0;
+    margin: var(--space-05) 0 0;
     color: var(--loss);
-    font-size: 0.85rem;
+    font-size: var(--font-14);
   }
 </style>

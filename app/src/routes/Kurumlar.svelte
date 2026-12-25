@@ -11,12 +11,14 @@
     formatBrokerCashTable,
   } from '../lib/data/cashBalances'
   import { prices } from '../lib/prices.svelte'
-  import { money, settings } from '../lib/settings.svelte'
+  import { money, settings, levhaModu } from '../lib/settings.svelte'
   import { pct, lot, tryFmt, usd, DASH } from '../lib/format'
   import SectionHeader from '../lib/ui/SectionHeader.svelte'
   import DataTable from '../lib/ui/DataTable.svelte'
   import EmptyState from '../lib/ui/EmptyState.svelte'
   import KurumNakitDuzelt from './KurumNakitDuzelt.svelte'
+  import Kapak from '../lib/v3/Kapak.svelte'
+  import Plaka from '../lib/v3/Plaka.svelte'
 
   let {
     dataset,
@@ -46,7 +48,7 @@
   let selectedBroker = $state<string>('ALL')
   let brokerSearch = $state('')
   const isDrive = $derived(Boolean(source?.save))
-  const isV2 = $derived(Boolean((settings as any)?.uiMode === 'v2'))
+  const isV2 = $derived(Boolean(settings.uiMode !== 'classic'))
 
   const splits = $derived(
     dataset ? cashSplitByHesap(dataset, settings.rate) : {},
@@ -162,10 +164,45 @@
 </script>
 
 {#if dataset && view}
-  <section class="kurumlar" class:v2-mode={(settings as any)?.uiMode === 'v2'}>
+  <section class="kurumlar" class:v2-mode={settings.uiMode !== 'classic'}>
     <SectionHeader title="Kurumlar" />
 
-    {#if (settings as any)?.uiMode === 'v2'}
+    {#if levhaModu()}
+      {@const liste = summaryRows.filter((r) => r.kod !== 'TOPLU')}
+      <Kapak
+        baslik="Kurumlarda duran"
+        buyuk={money(liste.reduce((t, r) => t + (r.deger ?? r.maliyet), 0), { whole: true })}
+        alt={`${liste.length} kurum, toplam nakit ${money(totalNakitUsd, { whole: true })}. Nakdin kurumlara dağılımı güvenilir değil.`}
+      />
+      <input
+        type="search"
+        class="v3-ara"
+        placeholder="Hisse veya sınıf ara"
+        aria-label="Hisse veya sınıf ara"
+        bind:value={brokerSearch}
+      />
+      <Plaka
+        etiket="Kurumların büyüklüğüne göre haritası"
+        yukseklik={380}
+        dilimler={liste.map((r) => {
+          const n = r.nakitSplit
+          const nakit = [
+            Math.abs(n.tl) >= 0.005 ? tryFmt(n.tl) : '',
+            Math.abs(n.usd) >= 0.005 ? usd(n.usd) : '',
+          ].filter(Boolean)
+          const ayniAd = liste.filter((x) => x.kurum === r.kurum).length > 1
+          return {
+            key: r.kod,
+            ad: ayniAd ? `${r.kurum} ${r.sahip}` : r.kurum,
+            deger: r.deger ?? r.maliyet,
+            yazi: money(r.deger ?? r.maliyet, { whole: true }),
+            alt: nakit.length ? `nakit ${nakit.join(' · ')}` : 'nakit yok',
+          }
+        })}
+        secili={selectedBroker === 'ALL' ? null : selectedBroker}
+        sec={(k) => (selectedBroker = selectedBroker === k ? 'ALL' : k)}
+      />
+    {:else if settings.uiMode !== 'classic'}
       <div class="v2-kurum-controls">
         <div class="v2-controls-header">
           <div class="v2-controls-title">
@@ -230,7 +267,17 @@
       </p>
     </div>
 
-    <DataTable columns={summaryCols} rows={summaryRows} initialSort={{ key: 'maliyet', dir: 'desc' }} />
+    {#snippet ozetTablo()}
+      <DataTable columns={summaryCols} rows={summaryRows} initialSort={{ key: 'maliyet', dir: 'desc' }} />
+    {/snippet}
+    {#if levhaModu()}
+      <details class="v3-ek">
+        <summary>Tablo olarak</summary>
+        {@render ozetTablo()}
+      </details>
+    {:else}
+      {@render ozetTablo()}
+    {/if}
     {#each visibleGroups as g}
       {@const kod = g.kod ?? findBrokerKod(g.key, dataset.brokers)}
       {@const split = splits[kod] ?? { tl: 0, usd: 0, totalUsd: 0 }}
@@ -313,40 +360,40 @@
 
 <style>
   .kurumlar {
-    padding: 1.25rem 1.25rem 2rem;
+    padding: var(--space-05) var(--space-05) var(--space-07);
     max-width: min(1240px, 96vw);
     margin: 0 auto;
   }
   .kurum-nakit-banner {
     background: rgba(239, 68, 68, 0.06);
     border: 1px solid rgba(239, 68, 68, 0.25);
-    border-radius: 6px;
-    padding: 0.75rem 1rem;
-    margin-bottom: 1.25rem;
+    border-radius: var(--radius-sm);
+    padding: var(--space-04) var(--space-05);
+    margin-bottom: var(--space-05);
     display: flex;
     flex-direction: column;
-    gap: 0.35rem;
+    gap: var(--space-02);
   }
   .banner-line {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: var(--space-04);
     flex-wrap: wrap;
   }
   .banner-title {
-    font-size: 0.9375rem;
+    font-size: var(--font-14);
     color: var(--ink);
   }
   .banner-warn-tag {
-    font-size: 0.8125rem;
+    font-size: var(--font-12);
     font-weight: 600;
     color: var(--loss);
     background: rgba(239, 68, 68, 0.1);
-    padding: 0.2rem 0.5rem;
-    border-radius: 4px;
+    padding: var(--space-02) var(--space-03);
+    border-radius: var(--radius-sm);
   }
   .hint {
-    font-size: 0.8125rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
     margin: 0;
   }
@@ -356,9 +403,9 @@
     background: rgba(239, 68, 68, 0.12);
     color: var(--loss);
     font-weight: 600;
-    font-size: 0.8125rem;
-    padding: 0.2rem 0.55rem;
-    border-radius: 4px;
+    font-size: var(--font-12);
+    padding: var(--space-02) var(--space-03);
+    border-radius: var(--radius-sm);
     cursor: pointer;
     transition: background 0.15s ease;
   }
@@ -366,46 +413,46 @@
     background: rgba(239, 68, 68, 0.22);
   }
   .neg-nakit-hint {
-    margin: 0.4rem 0 0.25rem;
-    font-size: 0.8125rem;
+    margin: var(--space-03) 0 var(--space-02);
+    font-size: var(--font-12);
   }
   .panel {
     background: var(--surface);
     border: 1px solid var(--hairline);
-    border-radius: 6px;
-    padding: 0.25rem 1rem 1rem;
-    margin-bottom: 1.25rem;
+    border-radius: var(--radius-sm);
+    padding: var(--space-02) var(--space-05) var(--space-05);
+    margin-bottom: var(--space-05);
   }
   .panel-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 0.75rem;
+    gap: var(--space-04);
     flex-wrap: wrap;
-    padding: 0.25rem 0 0.5rem;
+    padding: var(--space-02) 0 var(--space-03);
   }
   .panel-title-area {
     display: flex;
     align-items: center;
-    gap: 1.25rem;
+    gap: var(--space-05);
     flex-wrap: wrap;
   }
   .panel-title-area :global(.section-header) {
-    margin: 0.5rem 0;
+    margin: var(--space-03) 0;
   }
   .broker-cash-box {
     display: inline-flex;
     align-items: center;
-    gap: 0.45rem;
+    gap: var(--space-03);
     background: var(--surface-2);
     border: 1px solid var(--hairline);
-    border-radius: 6px;
-    padding: 0.35rem 0.75rem;
-    font-size: 0.95rem;
+    border-radius: var(--radius-sm);
+    padding: var(--space-02) var(--space-04);
+    font-size: var(--font-16);
     line-height: 1.25;
   }
   .cash-label {
-    font-size: 0.72rem;
+    font-size: var(--font-12);
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -414,7 +461,7 @@
   .cash-badge {
     font-family: var(--font-num);
     font-weight: 700;
-    font-size: 1.05rem;
+    font-size: var(--font-16);
     letter-spacing: -0.01em;
   }
   .cash-tl,
@@ -435,10 +482,10 @@
   :global(.cash-sep) {
     color: var(--hairline);
     font-weight: bold;
-    margin: 0 0.15rem;
+    margin: 0 var(--space-01);
   }
   :global(.dt-wrap table td[data-col="nakit"]) {
-    font-size: 0.92rem;
+    font-size: var(--font-14);
   }
   :global(.dt-wrap table td[data-col="nakit"] .cash-tl),
   :global(.dt-wrap table td[data-col="nakit"] .cash-usd) {
@@ -448,23 +495,23 @@
   :global(.dt-wrap table td[data-col="nakit"] .cash-sep) {
     color: var(--ink-soft);
     opacity: 0.6;
-    margin: 0 0.2rem;
+    margin: 0 var(--space-02);
   }
   .cash-total {
     font-family: var(--font-num);
-    font-size: 0.85rem;
+    font-size: var(--font-14);
     color: var(--ink-soft);
-    margin-left: 0.25rem;
+    margin-left: var(--space-02);
   }
   .btn-duzelt {
     appearance: none;
     border: 1px solid var(--hairline);
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     background: var(--surface);
     color: var(--ink-soft);
     font: inherit;
-    font-size: 0.78rem;
-    padding: 0.3rem 0.6rem;
+    font-size: var(--font-12);
+    padding: var(--space-02) var(--space-03);
     cursor: pointer;
     white-space: nowrap;
   }
@@ -477,26 +524,26 @@
     cursor: not-allowed;
   }
   .form-modal {
-    margin: 0.5rem 0 0.85rem;
+    margin: var(--space-03) 0 var(--space-04);
   }
   .muted {
     color: var(--ink-soft);
-    font-size: 0.85em;
-    margin: 0.4rem 0 0;
+    font-size: max(var(--font-12), 0.85em);
+    margin: var(--space-03) 0 0;
   }
   .foot {
-    margin-top: 1.5rem;
+    margin-top: var(--space-06);
   }
 
   /* =========================================================================
      V2 KOMUTA MERKEZİ (OBSİDYEN & KEHRİBAR) STİLLERİ
      ========================================================================= */
   .v2-kurum-controls {
-    margin-bottom: 1.75rem;
+    margin-bottom: var(--space-06);
     background: linear-gradient(180deg, rgba(245, 158, 11, 0.04) 0%, transparent 100%);
     border: 1px solid rgba(245, 158, 11, 0.2);
-    border-radius: 18px;
-    padding: 1.25rem 1.5rem;
+    border-radius: var(--radius-lg);
+    padding: var(--space-05) var(--space-06);
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
   }
   .v2-controls-header {
@@ -504,16 +551,16 @@
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 1rem;
-    margin-bottom: 1.25rem;
+    gap: var(--space-05);
+    margin-bottom: var(--space-05);
   }
   .v2-controls-title {
     display: flex;
     flex-direction: column;
-    gap: 0.3rem;
+    gap: var(--space-02);
   }
   .v2-section-badge {
-    font-size: 0.75rem;
+    font-size: var(--font-12);
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.08em;
@@ -521,7 +568,7 @@
   }
   .v2-heading {
     margin: 0;
-    font-size: 1.25rem;
+    font-size: var(--font-20);
     font-weight: 800;
     color: var(--ink);
   }
@@ -534,18 +581,18 @@
   .v2-search-icon {
     position: absolute;
     left: 0.75rem;
-    font-size: 0.95rem;
+    font-size: var(--font-16);
     pointer-events: none;
     opacity: 0.6;
   }
   .v2-search-input {
     width: 100%;
-    padding: 0.55rem 2rem 0.55rem 2.25rem;
+    padding: var(--space-03) var(--space-07) var(--space-03) var(--space-07);
     background: var(--surface-2, #181b22);
     border: 1px solid var(--hairline, rgba(255, 255, 255, 0.08));
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     color: var(--ink);
-    font-size: 0.95rem;
+    font-size: var(--font-16);
     outline: none;
     transition: all 0.18s ease;
   }
@@ -561,8 +608,8 @@
     border: none;
     color: var(--ink-soft);
     cursor: pointer;
-    font-size: 0.88rem;
-    padding: 0.2rem 0.4rem;
+    font-size: var(--font-14);
+    padding: var(--space-02) var(--space-03);
   }
   .v2-clear-btn:hover {
     color: var(--ink);
@@ -571,20 +618,20 @@
   .v2-broker-pills {
     display: flex;
     align-items: center;
-    gap: 0.6rem;
+    gap: var(--space-03);
     flex-wrap: wrap;
   }
   .v2-broker-pill {
     appearance: none;
     display: inline-flex;
     align-items: center;
-    gap: 0.55rem;
+    gap: var(--space-03);
     background: var(--surface, #12141a);
     border: 1px solid var(--hairline, rgba(255, 255, 255, 0.08));
     color: var(--ink);
-    padding: 0.45rem 0.95rem;
-    border-radius: 9999px;
-    font-size: 0.92rem;
+    padding: var(--space-03) var(--space-05);
+    border-radius: var(--radius-full);
+    font-size: var(--font-14);
     font-weight: 600;
     cursor: pointer;
     transition: all 0.18s ease;
@@ -605,19 +652,19 @@
     opacity: 0.9;
   }
   .pill-val {
-    font-size: 0.88rem;
+    font-size: var(--font-14);
     color: var(--gold, #f59e0b);
     font-weight: 700;
   }
 
   /* .kurumlar.v2-mode specific overrides */
   .kurumlar.v2-mode .panel {
-    border-radius: 16px;
-    padding: 1.25rem 1.5rem 1.5rem;
+    border-radius: var(--radius-lg);
+    padding: var(--space-05) var(--space-06) var(--space-06);
     background: var(--surface);
     border: 1px solid rgba(255, 255, 255, 0.08);
     box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28);
-    margin-bottom: 1.75rem;
+    margin-bottom: var(--space-06);
     transition: box-shadow 0.2s ease, border-color 0.2s ease;
   }
   .kurumlar.v2-mode .panel:hover {
@@ -625,61 +672,69 @@
     box-shadow: 0 10px 32px rgba(0, 0, 0, 0.38);
   }
   .kurumlar.v2-mode .broker-cash-box {
-    border-radius: 12px;
-    padding: 0.5rem 1rem;
+    border-radius: var(--radius-md);
+    padding: var(--space-03) var(--space-05);
     background: var(--surface-2);
     border: 1px solid rgba(245, 158, 11, 0.25);
-    font-size: 1.05rem;
+    font-size: var(--font-16);
     box-shadow: 0 3px 12px rgba(0, 0, 0, 0.25);
   }
   .kurumlar.v2-mode .cash-label {
-    font-size: 0.82rem;
+    font-size: var(--font-14);
     font-weight: 700;
     color: var(--gold, #f59e0b);
   }
   .kurumlar.v2-mode .cash-badge {
-    font-size: 1.15rem;
+    font-size: var(--font-18);
   }
   .kurumlar.v2-mode .cash-total {
-    font-size: 0.95rem;
+    font-size: var(--font-16);
   }
   .kurumlar.v2-mode .kurum-nakit-banner {
-    border-radius: 14px;
-    padding: 1.1rem 1.35rem;
+    border-radius: var(--radius-lg);
+    padding: var(--space-05) var(--space-06);
     border: 1px solid rgba(239, 68, 68, 0.35);
     background: rgba(239, 68, 68, 0.08);
     box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
   }
   .kurumlar.v2-mode .banner-title {
-    font-size: 1.15rem;
+    font-size: var(--font-18);
     font-weight: 700;
   }
   .kurumlar.v2-mode .banner-title strong {
-    font-size: 1.3rem;
+    font-size: var(--font-20);
     color: var(--gold, #f59e0b);
   }
   .kurumlar.v2-mode .banner-warn-tag {
-    font-size: 0.88rem;
-    padding: 0.3rem 0.65rem;
-    border-radius: 6px;
+    font-size: var(--font-14);
+    padding: var(--space-02) var(--space-04);
+    border-radius: var(--radius-sm);
   }
   .kurumlar.v2-mode .btn-duzelt {
-    font-size: 0.88rem;
-    padding: 0.45rem 0.85rem;
-    border-radius: 8px;
+    font-size: var(--font-14);
+    padding: var(--space-03) var(--space-04);
+    border-radius: var(--radius-md);
     border-color: rgba(245, 158, 11, 0.3);
     background: rgba(245, 158, 11, 0.08);
     color: var(--ink);
     font-weight: 600;
   }
   .kurumlar.v2-mode .badge-neg-nakit {
-    font-size: 0.88rem;
-    padding: 0.35rem 0.75rem;
-    border-radius: 8px;
+    font-size: var(--font-14);
+    padding: var(--space-02) var(--space-04);
+    border-radius: var(--radius-md);
   }
   .kurumlar.v2-mode .hint,
   .kurumlar.v2-mode .muted,
   .kurumlar.v2-mode .foot {
-    font-size: 0.95rem;
+    font-size: var(--font-16);
+  }
+  @media (max-width: 671px) {
+    .panel-title-area,
+    .broker-cash-box {
+      min-width: 0;
+      max-width: 100%;
+      flex-wrap: wrap;
+    }
   }
 </style>

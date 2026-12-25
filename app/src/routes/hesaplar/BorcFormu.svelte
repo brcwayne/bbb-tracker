@@ -413,8 +413,8 @@
   .form-card {
     background: var(--surface-1, #161b22);
     border: 1px solid var(--border, #30363d);
-    border-radius: 10px;
-    padding: 1.25rem 1.5rem;
+    border-radius: var(--radius-md);
+    padding: var(--space-05) var(--space-06);
     max-width: 520px;
     width: 100%;
     box-sizing: border-box;
@@ -425,11 +425,11 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 1.1rem;
+    margin-bottom: var(--space-05);
   }
 
   .form-title {
-    font-size: 1.15rem;
+    font-size: var(--font-18);
     font-weight: 600;
     color: var(--text, #e6edf3);
     margin: 0;
@@ -439,10 +439,10 @@
     background: transparent;
     border: none;
     color: var(--muted, #8b949e);
-    font-size: 1.25rem;
+    font-size: var(--font-20);
     cursor: pointer;
-    padding: 0.2rem 0.5rem;
-    border-radius: 4px;
+    padding: var(--space-02) var(--space-03);
+    border-radius: var(--radius-sm);
     line-height: 1;
   }
 
@@ -455,27 +455,27 @@
     background: rgba(248, 81, 73, 0.15);
     border: 1px solid rgba(248, 81, 73, 0.4);
     color: #f85149;
-    padding: 0.6rem 0.8rem;
-    border-radius: 6px;
-    font-size: 0.85rem;
-    margin-bottom: 1rem;
+    padding: var(--space-03) var(--space-04);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-14);
+    margin-bottom: var(--space-05);
   }
 
   form {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: var(--space-05);
   }
 
   .row {
     display: flex;
-    gap: 0.75rem;
+    gap: var(--space-04);
   }
 
   .field {
     display: flex;
     flex-direction: column;
-    gap: 0.35rem;
+    gap: var(--space-02);
   }
 
   .flex-1 {
@@ -484,7 +484,7 @@
 
   label,
   .label-text {
-    font-size: 0.82rem;
+    font-size: var(--font-14);
     font-weight: 500;
     color: var(--muted, #8b949e);
   }
@@ -496,9 +496,9 @@
     background: var(--surface-2, #21262d);
     border: 1px solid var(--border, #30363d);
     color: var(--text, #e6edf3);
-    padding: 0.55rem 0.7rem;
-    border-radius: 6px;
-    font-size: 0.9rem;
+    padding: var(--space-03) var(--space-04);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-14);
     outline: none;
     box-sizing: border-box;
     width: 100%;
@@ -513,15 +513,15 @@
   .type-toggle {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 0.5rem;
+    gap: var(--space-03);
   }
 
   .btn-toggle {
     display: flex;
     align-items: center;
-    gap: 0.6rem;
-    padding: 0.6rem 0.8rem;
-    border-radius: 8px;
+    gap: var(--space-03);
+    padding: var(--space-03) var(--space-04);
+    border-radius: var(--radius-md);
     border: 1px solid var(--border, #30363d);
     background: var(--surface-2, #21262d);
     color: var(--muted, #8b949e);
@@ -536,7 +536,7 @@
   }
 
   .toggle-icon {
-    font-size: 1.1rem;
+    font-size: var(--font-18);
   }
 
   .toggle-text {
@@ -545,12 +545,12 @@
   }
 
   .toggle-text strong {
-    font-size: 0.9rem;
+    font-size: var(--font-14);
     color: var(--text, #e6edf3);
   }
 
   .toggle-text small {
-    font-size: 0.72rem;
+    font-size: var(--font-12);
     color: var(--muted, #8b949e);
   }
 
@@ -575,20 +575,20 @@
   /* Tutar & Para Birimi Satırı */
   .amount-row {
     display: flex;
-    gap: 0.5rem;
+    gap: var(--space-03);
     align-items: stretch;
   }
 
   .amount-input {
     flex: 1;
     font-weight: 600;
-    font-size: 1rem !important;
+    font-size: var(--font-16) !important;
   }
 
   .currency-pills {
     display: flex;
     border: 1px solid var(--border, #30363d);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     background: var(--surface-2, #21262d);
     overflow: hidden;
   }
@@ -597,8 +597,8 @@
     border: none;
     background: transparent;
     color: var(--muted, #8b949e);
-    padding: 0.45rem 0.65rem;
-    font-size: 0.85rem;
+    padding: var(--space-03) var(--space-04);
+    font-size: var(--font-14);
     font-weight: 500;
     cursor: pointer;
     transition: all 0.15s ease;
@@ -619,17 +619,17 @@
   .actions {
     display: flex;
     justify-content: flex-end;
-    gap: 0.6rem;
-    margin-top: 0.5rem;
+    gap: var(--space-03);
+    margin-top: var(--space-03);
   }
 
   .btn-primary {
     background: #238636;
     color: #ffffff;
     border: 1px solid rgba(240, 246, 252, 0.1);
-    padding: 0.55rem 1.15rem;
-    border-radius: 6px;
-    font-size: 0.9rem;
+    padding: var(--space-03) var(--space-05);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-14);
     font-weight: 500;
     cursor: pointer;
   }
@@ -647,9 +647,9 @@
     background: transparent;
     border: 1px solid var(--border, #30363d);
     color: var(--text, #e6edf3);
-    padding: 0.55rem 1rem;
-    border-radius: 6px;
-    font-size: 0.9rem;
+    padding: var(--space-03) var(--space-05);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-14);
     cursor: pointer;
   }
 
@@ -660,20 +660,20 @@
   .duzeltme-field {
     background: rgba(56, 139, 253, 0.08);
     border: 1px solid rgba(56, 139, 253, 0.25);
-    border-radius: 8px;
-    padding: 0.75rem 0.9rem;
+    border-radius: var(--radius-md);
+    padding: var(--space-04) var(--space-05);
   }
 
   .checkbox-container {
     display: flex;
     align-items: flex-start;
-    gap: 0.65rem;
+    gap: var(--space-04);
     cursor: pointer;
   }
 
   .checkbox-container input[type='checkbox'] {
     width: auto;
-    margin-top: 0.2rem;
+    margin-top: var(--space-02);
     cursor: pointer;
     accent-color: #388bfd;
   }
@@ -681,21 +681,21 @@
   .checkbox-label {
     display: flex;
     flex-direction: column;
-    gap: 0.2rem;
+    gap: var(--space-02);
   }
 
   .checkbox-label strong {
-    font-size: 0.88rem;
+    font-size: var(--font-14);
     color: var(--text, #e6edf3);
   }
 
   .muted-note {
-    font-size: 0.78rem;
+    font-size: var(--font-12);
     color: #58a6ff;
     line-height: 1.35;
   }
 
-  @media (max-width: 480px) {
+  @media (max-width: 671px) {
     .type-toggle {
       grid-template-columns: 1fr;
     }

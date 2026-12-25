@@ -183,29 +183,29 @@
 <style>
   .kisi-formu-container {
     background: var(--surface);
-    border-radius: 8px;
-    padding: 1.25rem 1.5rem;
+    border-radius: var(--radius-md);
+    padding: var(--space-05) var(--space-06);
     color: var(--ink);
   }
   .form-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 1rem;
+    margin-bottom: var(--space-05);
   }
   .form-header h3 {
     margin: 0;
-    font-size: 1.15rem;
+    font-size: var(--font-18);
     font-weight: 600;
   }
   .btn-ghost {
     background: transparent;
     border: none;
-    font-size: 1.1rem;
+    font-size: var(--font-18);
     color: var(--ink-soft);
     cursor: pointer;
-    padding: 0.2rem 0.5rem;
-    border-radius: 4px;
+    padding: var(--space-02) var(--space-03);
+    border-radius: var(--radius-sm);
   }
   .btn-ghost:hover {
     background: var(--row-hover);
@@ -215,20 +215,20 @@
     background: rgba(248, 81, 73, 0.15);
     border: 1px solid rgba(248, 81, 73, 0.4);
     color: #f85149;
-    padding: 0.6rem 0.8rem;
-    border-radius: 6px;
-    font-size: 0.85rem;
-    margin-bottom: 1rem;
+    padding: var(--space-03) var(--space-04);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-14);
+    margin-bottom: var(--space-05);
   }
   form {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: var(--space-05);
   }
   .field {
     display: flex;
     flex-direction: column;
-    gap: 0.35rem;
+    gap: var(--space-02);
   }
   .checkbox-field {
     flex-direction: row;
@@ -237,8 +237,8 @@
   .checkbox-label {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    font-size: 0.85rem;
+    gap: var(--space-03);
+    font-size: var(--font-14);
     color: var(--ink);
     cursor: pointer;
   }
@@ -252,7 +252,7 @@
     border: none;
     padding: 0;
     color: var(--accent-defter, #c9a86a);
-    font-size: 0.78rem;
+    font-size: var(--font-12);
     cursor: pointer;
     text-decoration: underline;
   }
@@ -260,16 +260,16 @@
     opacity: 0.8;
   }
   label {
-    font-size: 0.82rem;
+    font-size: var(--font-14);
     color: var(--ink-soft);
   }
   input[type='text'] {
     background: var(--surface-2);
     border: 1px solid var(--hairline);
     color: var(--ink);
-    padding: 0.5rem 0.65rem;
-    border-radius: 6px;
-    font-size: 0.9rem;
+    padding: var(--space-03) var(--space-04);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-14);
     box-sizing: border-box;
     width: 100%;
   }
@@ -280,35 +280,35 @@
   .kod-preview {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    padding: 0.45rem 0.65rem;
+    gap: var(--space-04);
+    padding: var(--space-03) var(--space-04);
     background: var(--surface-2);
     border: 1px dashed var(--hairline);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
   }
   .kod-preview code {
     font-family: var(--font-mono, monospace);
-    font-size: 0.9rem;
+    font-size: var(--font-14);
     font-weight: 600;
     color: var(--accent-defter, #c9a86a);
   }
   .hint {
-    font-size: 0.75rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
   }
   .actions {
     display: flex;
     justify-content: flex-end;
-    gap: 0.75rem;
-    margin-top: 0.5rem;
+    gap: var(--space-04);
+    margin-top: var(--space-03);
   }
   .btn-primary {
     background: var(--accent-defter, #c9a86a);
     color: #121212;
     border: none;
-    padding: 0.5rem 1.1rem;
-    border-radius: 6px;
-    font-size: 0.9rem;
+    padding: var(--space-03) var(--space-05);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-14);
     font-weight: 600;
     cursor: pointer;
     transition: opacity 0.15s;
@@ -324,9 +324,9 @@
     background: transparent;
     border: 1px solid var(--hairline);
     color: var(--ink);
-    padding: 0.5rem 0.9rem;
-    border-radius: 6px;
-    font-size: 0.9rem;
+    padding: var(--space-03) var(--space-05);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-14);
     cursor: pointer;
   }
   .btn-secondary:hover:not(:disabled) {

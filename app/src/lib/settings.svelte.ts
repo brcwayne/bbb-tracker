@@ -4,7 +4,7 @@ import { DASH, usd, tryFmt, todayLocalIso } from './format'
 export type Currency = 'USD' | 'TRY'
 export type PeriodKey = 'all' | 'ytd' | '1y' | '6m' | '3m' | '1m'
 export type Basis = 'maliyet' | 'deger'
-export type UiMode = 'classic' | 'v2'
+export type UiMode = 'classic' | 'v2' | 'v3' | 'v4'
 export type FontScale = 16 | 18 | 20
 
 export const PERIODS: { key: PeriodKey; label: string }[] = [
@@ -42,13 +42,18 @@ export const settings = $state({
     const p = pref('bbb-period')
     return (PERIODS.find((x) => x.key === p)?.key ?? 'all') as PeriodKey
   })(),
-  uiMode: (pref('bbb-ui-mode') === 'v2' ? 'v2' : 'classic') as UiMode,
+  uiMode: ((m) => (m === 'v2' || m === 'v3' || m === 'v4' ? m : 'classic'))(pref('bbb-ui-mode')) as UiMode,
   fontScale: (Number(pref('bbb-font-scale')) === 16 ? 16 : Number(pref('bbb-font-scale')) === 20 ? 20 : 18) as FontScale,
   quickDrawerOpen: false,
   rate: 1,
   eurRate: 0,
   rateDate: '',
 })
+
+/** V3 ve V4 aynı sayfa yapısını (büyük rakam, renk karoları) paylaşır. */
+export function levhaModu(): boolean {
+  return settings.uiMode === 'v3' || settings.uiMode === 'v4'
+}
 
 export function setUiMode(m: UiMode) {
   settings.uiMode = m
@@ -57,7 +62,7 @@ export function setUiMode(m: UiMode) {
 }
 
 export function toggleUiMode() {
-  setUiMode(settings.uiMode === 'v2' ? 'classic' : 'v2')
+  setUiMode(settings.uiMode === 'classic' ? 'v2' : settings.uiMode === 'v2' ? 'v3' : settings.uiMode === 'v3' ? 'v4' : 'classic')
 }
 
 export function setFontScale(s: FontScale) {
@@ -68,7 +73,13 @@ export function setFontScale(s: FontScale) {
 
 export function applyUiAttributes(): void {
   if (typeof document !== 'undefined') {
-    if (settings.uiMode === 'v2') {
+    // V3, V2'nin özelliklerini korur; görünüm farkı data-look ile gelir.
+    // V4, V3'ün sayfa yapısını kullanır; cam görünümü üstüne data-skin ile gelir (v4.css).
+    if (levhaModu()) document.documentElement.setAttribute('data-look', 'v3')
+    else document.documentElement.removeAttribute('data-look')
+    if (settings.uiMode === 'v4') document.documentElement.setAttribute('data-skin', 'glass')
+    else document.documentElement.removeAttribute('data-skin')
+    if (settings.uiMode !== 'classic') {
       document.documentElement.setAttribute('data-ui', 'v2')
       document.documentElement.style.fontSize = settings.fontScale + 'px'
     } else {

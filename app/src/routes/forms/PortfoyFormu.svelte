@@ -101,30 +101,30 @@
   .grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 0.75rem;
-    margin-bottom: 0.75rem;
+    gap: var(--space-04);
+    margin-bottom: var(--space-04);
   }
   label {
     display: flex;
     flex-direction: column;
-    font-size: 0.82rem;
+    font-size: var(--font-14);
     color: var(--ink-soft);
-    gap: 0.25rem;
+    gap: var(--space-02);
   }
   .checkbox-label {
     flex-direction: row;
     align-items: center;
-    gap: 0.5rem;
-    margin-top: 1.25rem;
+    gap: var(--space-03);
+    margin-top: var(--space-05);
     cursor: pointer;
   }
   input[type='text'] {
     background: var(--surface);
     border: 1px solid var(--hairline);
     color: var(--ink);
-    padding: 0.4rem 0.5rem;
-    border-radius: 4px;
-    font-size: 0.85rem;
+    padding: var(--space-03) var(--space-03);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-14);
   }
   input[readonly] {
     opacity: 0.6;
@@ -134,11 +134,11 @@
     background: var(--surface);
     border: 1px solid var(--hairline);
     color: var(--ink);
-    padding: 0.45rem 0.9rem;
-    border-radius: 4px;
+    padding: var(--space-03) var(--space-05);
+    border-radius: var(--radius-sm);
     cursor: pointer;
-    font-size: 0.85rem;
-    margin-right: 0.5rem;
+    font-size: var(--font-14);
+    margin-right: var(--space-03);
   }
   button:hover:not(:disabled) {
     border-color: var(--ink-soft);
@@ -150,17 +150,17 @@
   .summary {
     background: var(--surface);
     border: 1px solid var(--hairline);
-    padding: 0.6rem 0.8rem;
-    border-radius: 4px;
-    margin-bottom: 0.75rem;
-    font-size: 0.85rem;
+    padding: var(--space-03) var(--space-04);
+    border-radius: var(--radius-sm);
+    margin-bottom: var(--space-04);
+    font-size: var(--font-14);
   }
   .summary p {
-    margin: 0.2rem 0;
+    margin: var(--space-02) 0;
   }
   .error {
     color: var(--loss, #ef4444);
-    font-size: 0.82rem;
-    margin: 0.4rem 0;
+    font-size: var(--font-14);
+    margin: var(--space-03) 0;
   }
 </style>

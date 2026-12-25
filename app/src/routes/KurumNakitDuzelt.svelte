@@ -227,22 +227,22 @@
   .form-container {
     display: flex;
     flex-direction: column;
-    gap: 0.85rem;
+    gap: var(--space-04);
     background: var(--surface);
     border: 1px solid var(--hairline);
-    border-radius: 6px;
-    padding: 1rem 1.1rem 1.1rem;
+    border-radius: var(--radius-sm);
+    padding: var(--space-05) var(--space-05) var(--space-05);
   }
   .form-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     border-bottom: 1px solid var(--hairline);
-    padding-bottom: 0.6rem;
+    padding-bottom: var(--space-03);
   }
   .form-header h3 {
     margin: 0;
-    font-size: 1rem;
+    font-size: var(--font-16);
     font-weight: 600;
     color: var(--ink);
   }
@@ -250,48 +250,48 @@
     background: transparent;
     border: none;
     color: var(--ink-soft);
-    font-size: 1.1rem;
+    font-size: var(--font-18);
     cursor: pointer;
-    padding: 0.2rem 0.5rem;
-    border-radius: 4px;
+    padding: var(--space-02) var(--space-03);
+    border-radius: var(--radius-sm);
   }
   .btn-ghost:hover {
     color: var(--ink);
   }
   .satir {
     margin: 0;
-    font-size: 0.9rem;
+    font-size: var(--font-14);
     color: var(--ink-soft);
   }
   .satir .num {
     color: var(--ink);
-    margin-left: 0.25rem;
+    margin-left: var(--space-02);
   }
   .hint {
     margin: 0;
-    font-size: 0.8rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
   }
   .fields {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-    gap: 0.7rem;
+    gap: var(--space-04);
   }
   label {
     display: flex;
     flex-direction: column;
-    gap: 0.3rem;
-    font-size: 0.8rem;
+    gap: var(--space-02);
+    font-size: var(--font-12);
     color: var(--ink-soft);
   }
   input {
     background: var(--surface);
     border: 1px solid var(--hairline);
     color: var(--ink);
-    padding: 0.5rem 0.65rem;
-    border-radius: 6px;
+    padding: var(--space-03) var(--space-04);
+    border-radius: var(--radius-sm);
     font: inherit;
-    font-size: 0.95rem;
+    font-size: var(--font-16);
     outline: none;
     box-sizing: border-box;
     width: 100%;
@@ -301,33 +301,33 @@
   }
   .ozet {
     margin: 0;
-    font-size: 0.85rem;
+    font-size: var(--font-14);
     color: var(--ink);
     background: color-mix(in srgb, var(--gold) 12%, transparent);
-    padding: 0.55rem 0.75rem;
-    border-radius: 6px;
+    padding: var(--space-03) var(--space-04);
+    border-radius: var(--radius-sm);
     border-left: 3px solid var(--gold);
   }
   .alert-error {
     background: color-mix(in srgb, var(--loss) 15%, transparent);
     border: 1px solid color-mix(in srgb, var(--loss) 40%, transparent);
     color: var(--loss);
-    padding: 0.55rem 0.75rem;
-    border-radius: 6px;
-    font-size: 0.8rem;
+    padding: var(--space-03) var(--space-04);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-12);
   }
   .actions {
     display: flex;
     justify-content: flex-end;
-    gap: 0.6rem;
+    gap: var(--space-03);
   }
   .btn-primary {
     background: var(--gold);
     color: #1a1400;
     border: none;
-    padding: 0.5rem 1rem;
-    border-radius: 6px;
-    font-size: 0.85rem;
+    padding: var(--space-03) var(--space-05);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-14);
     font-weight: 600;
     cursor: pointer;
   }
@@ -339,9 +339,9 @@
     background: transparent;
     border: 1px solid var(--hairline);
     color: var(--ink);
-    padding: 0.5rem 0.9rem;
-    border-radius: 6px;
-    font-size: 0.85rem;
+    padding: var(--space-03) var(--space-05);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-14);
     cursor: pointer;
   }
   .btn-secondary:hover {

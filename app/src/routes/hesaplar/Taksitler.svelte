@@ -7,7 +7,9 @@
   import { ConflictError } from '../../lib/data/drive'
   import { activePlans, instalmentSchedule } from '../../lib/data/personal'
   import { tryFmt, usd, monthLabel, fmtCurrency, todayLocalIso } from '../../lib/format'
-  import { toTry } from '../../lib/settings.svelte'
+  import { toTry, settings, levhaModu } from '../../lib/settings.svelte'
+  import Kapak from '../../lib/v3/Kapak.svelte'
+  import Plaka from '../../lib/v3/Plaka.svelte'
   import BarChart from '../../lib/charts/BarChart.svelte'
   import EmptyState from '../../lib/ui/EmptyState.svelte'
 
@@ -123,6 +125,25 @@
       </section>
     {/if}
 
+    {#if levhaModu()}
+      <Kapak
+        baslik="Kalan taksit borcun"
+        buyuk={tryFmt(active.reduce((t, i) => t + toTry(i.kalan, i.plan.paraBirimi), 0))}
+        alt={`${active.length} plan`}
+      />
+      <Plaka
+        etiket="Planların kalan borca göre haritası"
+        yukseklik={260}
+        dilimler={active.map((i) => ({
+          key: i.plan.id,
+          ad: i.plan.aciklama,
+          deger: toTry(i.kalan, i.plan.paraBirimi),
+          yazi: fmtCurrency(i.kalan, i.plan.paraBirimi),
+          alt: `${i.ilerleme} ödendi`,
+        }))}
+      />
+    {/if}
+
     <!-- Aktif Taksit Planları -->
     <section class="plans-section">
       <h3 class="section-title">Aktif Planlar ({active.length})</h3>
@@ -215,41 +236,41 @@
 
 <style>
   .empty-container {
-    padding: 3rem 1rem;
+    padding: var(--space-09) var(--space-05);
   }
   .page-container {
-    padding: 1rem 1.25rem;
+    padding: var(--space-05) var(--space-05);
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
+    gap: var(--space-05);
     max-width: 1000px;
     margin: 0 auto;
   }
   .section-title {
-    font-size: 0.95rem;
+    font-size: var(--font-16);
     font-weight: 600;
-    margin: 0 0 0.75rem 0;
+    margin: 0 0 var(--space-04) 0;
     color: var(--ink-soft);
   }
   .chart-card {
     background: var(--surface);
     border: 1px solid var(--hairline);
-    border-radius: 8px;
-    padding: 1rem 1.25rem;
+    border-radius: var(--radius-md);
+    padding: var(--space-05) var(--space-05);
   }
   .plans-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: 1rem;
+    gap: var(--space-05);
   }
   .plan-card {
     background: var(--surface);
     border: 1px solid var(--hairline);
-    border-radius: 8px;
-    padding: 1rem 1.15rem;
+    border-radius: var(--radius-md);
+    padding: var(--space-05) var(--space-05);
     display: flex;
     flex-direction: column;
-    gap: 0.85rem;
+    gap: var(--space-04);
   }
   .plan-header {
     display: flex;
@@ -259,59 +280,59 @@
   .plan-titles {
     display: flex;
     flex-direction: column;
-    gap: 0.2rem;
+    gap: var(--space-02);
   }
   .plan-name {
-    font-size: 1rem;
+    font-size: var(--font-16);
     font-weight: 600;
     margin: 0;
     color: var(--ink);
   }
   .plan-meta {
-    font-size: 0.78rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
   }
   .progress-badge {
-    font-size: 0.82rem;
+    font-size: var(--font-14);
     font-weight: 600;
     background: var(--surface-2);
     color: var(--accent-defter);
     border: 1px solid var(--hairline);
-    padding: 0.2rem 0.55rem;
-    border-radius: 12px;
+    padding: var(--space-02) var(--space-03);
+    border-radius: var(--radius-md);
   }
   .progress-track {
     height: 6px;
     background: var(--surface-2);
-    border-radius: 3px;
+    border-radius: var(--radius-sm);
     overflow: hidden;
   }
   .progress-fill {
     height: 100%;
     background: var(--accent-defter);
-    border-radius: 3px;
+    border-radius: var(--radius-sm);
     transition: width 0.3s ease;
   }
   .figures-row {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 0.5rem;
-    padding-top: 0.4rem;
+    gap: var(--space-03);
+    padding-top: var(--space-03);
     border-top: 1px solid var(--hairline);
   }
   .figure-item {
     display: flex;
     flex-direction: column;
-    gap: 0.15rem;
+    gap: var(--space-01);
   }
   .fig-label {
-    font-size: 0.7rem;
+    font-size: var(--font-12);
     color: var(--ink-soft);
     text-transform: uppercase;
     letter-spacing: 0.03em;
   }
   .fig-val {
-    font-size: 0.9rem;
+    font-size: var(--font-14);
     font-weight: 600;
   }
   .gain {
@@ -327,24 +348,24 @@
   .offline-note {
     background: var(--surface-2);
     border: 1px solid var(--hairline);
-    border-radius: 6px;
-    padding: 0.6rem 0.85rem;
-    font-size: 0.82rem;
+    border-radius: var(--radius-sm);
+    padding: var(--space-03) var(--space-04);
+    font-size: var(--font-14);
     color: var(--ink-soft);
   }
   .plan-card-footer {
     display: flex;
     justify-content: flex-end;
-    padding-top: 0.4rem;
+    padding-top: var(--space-03);
     border-top: 1px dashed var(--hairline);
   }
   .btn-cancel-plan {
     background: transparent;
     border: 1px solid var(--hairline);
     color: var(--ink-soft);
-    padding: 0.35rem 0.75rem;
-    border-radius: 6px;
-    font-size: 0.8rem;
+    padding: var(--space-02) var(--space-04);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-12);
     font-weight: 500;
     cursor: pointer;
     transition: all 0.15s ease;
@@ -361,30 +382,30 @@
   .confirm-box {
     background: rgba(239, 68, 68, 0.06);
     border: 1px solid rgba(239, 68, 68, 0.25);
-    border-radius: 6px;
-    padding: 0.75rem 0.85rem;
+    border-radius: var(--radius-sm);
+    padding: var(--space-04) var(--space-04);
     display: flex;
     flex-direction: column;
-    gap: 0.6rem;
+    gap: var(--space-03);
   }
   .confirm-msg {
     margin: 0;
-    font-size: 0.84rem;
+    font-size: var(--font-14);
     line-height: 1.4;
     color: var(--ink);
   }
   .confirm-actions {
     display: flex;
-    gap: 0.5rem;
+    gap: var(--space-03);
     justify-content: flex-end;
   }
   .btn-vazgec {
     background: var(--surface);
     border: 1px solid var(--hairline);
     color: var(--ink);
-    padding: 0.35rem 0.75rem;
-    border-radius: 6px;
-    font-size: 0.8rem;
+    padding: var(--space-02) var(--space-04);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-12);
     font-weight: 500;
     cursor: pointer;
   }
@@ -395,9 +416,9 @@
     background: var(--loss);
     border: 1px solid var(--loss);
     color: #fff;
-    padding: 0.35rem 0.75rem;
-    border-radius: 6px;
-    font-size: 0.8rem;
+    padding: var(--space-02) var(--space-04);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-12);
     font-weight: 500;
     cursor: pointer;
   }
@@ -411,7 +432,7 @@
   }
   .error-msg {
     margin: 0;
-    font-size: 0.8rem;
+    font-size: var(--font-12);
     color: var(--loss);
   }
 </style>

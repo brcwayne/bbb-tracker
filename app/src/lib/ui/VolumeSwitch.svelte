@@ -19,12 +19,12 @@
   .volume-switch {
     display: inline-flex;
     align-items: center;
-    gap: 0.25rem;
-    font-size: 0.82rem;
+    gap: var(--space-02);
+    font-size: var(--font-14);
     font-weight: 600;
     text-decoration: none;
-    padding: 0.2rem 0.55rem;
-    border-radius: 4px;
+    padding: var(--space-02) var(--space-03);
+    border-radius: var(--radius-sm);
     border: 1px solid var(--hairline);
     background: var(--surface);
     transition: border-color 0.15s, color 0.15s;
